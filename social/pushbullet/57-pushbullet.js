@@ -43,19 +43,8 @@ module.exports = function(RED) {
         if (apikey) {
             try {
                 var pusher = new PushBullet(apikey);
-                // get 'me' info
-                this.me = when.promise(function(resolve, reject) {
-                    pusher.me(function(err, me) {
-                        if (err) {
-                            reject(err);
-                        }
-                        else {
-                            resolve(me);
-                        }
-                    });
-                }).otherwise(function(err) {
-                    onError(err, self);
-                });
+                this.pusher = pusher;
+                this.getUser();
                 // get latest timestamp
                 this.last = when.promise(function(resolve) {
                     pusher.history({limit:1}, function(err, res) {
@@ -73,7 +62,6 @@ module.exports = function(RED) {
                         }
                     });
                 });
-                this.pusher = pusher;
             }
             catch(err) {
                 onError(err, this);
@@ -87,6 +75,22 @@ module.exports = function(RED) {
             self._inputNodes.length = 0;
         });
     }
+
+    PushbulletConfig.prototype.getUser = function() {
+        var self = this;
+        if (!this.me && this.pusher) {
+            this.me = when.promise(function(resolve, reject) {
+                self.pusher.me(function(err, me) {
+                    if (err) { reject(err); }
+                    else { resolve(me); }
+                });
+            }).otherwise(function(err) {
+                self.me = null;
+                onError(err, self);
+            });
+        }
+        return this.me;
+    };
 
     PushbulletConfig.prototype.onConfig = function(type, cb) {
         this.emitter.on(type, cb);
@@ -292,7 +296,7 @@ module.exports = function(RED) {
                 }
                 else if (deviceid === "") {
                     try {
-                        when(configNode.me).then(function(me) {
+                        when(configNode.getUser()).then(function(me) {
                             if (me) {
                                 deviceid = me.email;
                                 self.pushMsg(pushtype, deviceid, title, msg);
