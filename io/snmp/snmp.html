@@ -81,6 +81,10 @@
         <input type="text" id="node-input-username" placeholder="username">
     </div>
     <div class="form-row form-row-snmpv3">
+        <label for="node-input-contextName"><i class="fa fa-sitemap"></i> Context</label>
+        <input type="text" id="node-input-contextName" placeholder="optional, e.g. VF:1">
+    </div>
+    <div class="form-row form-row-snmpv3">
         <label for="node-input-auth"><i class="fa fa-user-secret"></i> Auth.</label>
         <select type="text" id="node-input-auth" style="width:150px;">
             <option value="noAuthNoPriv">noAuthNoPriv</option>
@@ -129,6 +133,7 @@
     <p><code>msg.username</code> may contain the username. (V3 only)</p>
     <p><code>msg.authkey</code> may contain the digest security key. (V3 only)</p>
     <p><code>msg.privkey</code> may contain the encryption security key. (V3 only)</p>
+    <p><code>msg.context</code> may contain the SNMPv3 context name, e.g. <code>VF:1</code>. The Context field in the node overrides it. (V3 only)</p>
     <p><code>msg.oid</code> may contain a comma separated list of oids to request. (no spaces)</p>
     <p>OIDs must be numeric. iso. is the same a 1. </p>
     <p>The node will output <code>msg.payload</code> and <code>msg.oid</code>.</p>
@@ -146,6 +151,7 @@
             auth: { value: "noAuthNoPriv", required: true },
             authprot: { value: "MD5", required: true },
             privprot: { value: "DES", required: true },
+            contextName: { value: "" },
             oids: { value: "" },
             name: { value: "" },
         },
@@ -200,6 +206,10 @@
         <input type="text" id="node-input-username" placeholder="username">
     </div>
     <div class="form-row form-row-snmpv3">
+        <label for="node-input-contextName"><i class="fa fa-sitemap"></i> Context</label>
+        <input type="text" id="node-input-contextName" placeholder="optional, e.g. VF:1">
+    </div>
+    <div class="form-row form-row-snmpv3">
         <label for="node-input-auth"><i class="fa fa-user-secret"></i> Auth.</label>
         <select type="text" id="node-input-auth" style="width:150px;">
             <option value="noAuthNoPriv">noAuthNoPriv</option>
@@ -245,6 +255,7 @@
     <p><code>msg.username</code> may contain the username. (V3 only)</p>
     <p><code>msg.authkey</code> may contain the digest security key. (V3 only)</p>
     <p><code>msg.privkey</code> may contain the encryption security key. (V3 only)</p>
+    <p><code>msg.context</code> may contain the SNMPv3 context name, e.g. <code>VF:1</code>. The Context field in the node overrides it. (V3 only)</p>
     <p><code>msg.varbinds</code> may contain varbinds as an array of json objects containing multiple oids, types and values.
         <code style="font-size: smaller;"><pre style="white-space: pre;">[
   {
@@ -271,6 +282,7 @@
             auth: { value: "noAuthNoPriv", required: true },
             authprot: { value: "MD5", required: true },
             privprot: { value: "DES", required: true },
+            contextName: { value: "" },
             oids: { value: "" },
             varbinds: { value: "", validate:function(v) {
                 try {
@@ -332,6 +344,10 @@
         <input type="text" id="node-input-username" placeholder="username">
     </div>
     <div class="form-row form-row-snmpv3">
+        <label for="node-input-contextName"><i class="fa fa-sitemap"></i> Context</label>
+        <input type="text" id="node-input-contextName" placeholder="optional, e.g. VF:1">
+    </div>
+    <div class="form-row form-row-snmpv3">
         <label for="node-input-auth"><i class="fa fa-user-secret"></i> Auth.</label>
         <select type="text" id="node-input-auth" style="width:150px;">
             <option value="noAuthNoPriv">noAuthNoPriv</option>
@@ -376,6 +392,7 @@
     <p><code>msg.username</code> may contain the username. (V3 only)</p>
     <p><code>msg.authkey</code> may contain the digest security key. (V3 only)</p>
     <p><code>msg.privkey</code> may contain the encryption security key. (V3 only)</p>
+    <p><code>msg.context</code> may contain the SNMPv3 context name, e.g. <code>VF:1</code>. The Context field in the node overrides it. (V3 only)</p>
     <p><code>msg.oid</code> may contain the oid of a table to request.</p>
     <p>OID must be numeric. iso. is the same a 1.</p>
     <p>The node will output <code>msg.payload</code> and <code>msg.oid</code>.</p>
@@ -393,6 +410,7 @@
             auth: { value: "noAuthNoPriv", required: true },
             authprot: { value: "MD5", required: true },
             privprot: { value: "DES", required: true },
+            contextName: { value: "" },
             oids: { value: "" },
             name: { value: "" }
         },
@@ -447,6 +465,10 @@
         <input type="text" id="node-input-username" placeholder="username">
     </div>
     <div class="form-row form-row-snmpv3">
+        <label for="node-input-contextName"><i class="fa fa-sitemap"></i> Context</label>
+        <input type="text" id="node-input-contextName" placeholder="optional, e.g. VF:1">
+    </div>
+    <div class="form-row form-row-snmpv3">
         <label for="node-input-auth"><i class="fa fa-user-secret"></i> Auth.</label>
         <select type="text" id="node-input-auth" style="width:150px;">
             <option value="noAuthNoPriv">noAuthNoPriv</option>
@@ -491,6 +513,7 @@
     <p><code>msg.username</code> may contain the username. (V3 only)</p>
     <p><code>msg.authkey</code> may contain the digest security key. (V3 only)</p>
     <p><code>msg.privkey</code> may contain the encryption security key. (V3 only)</p>
+    <p><code>msg.context</code> may contain the SNMPv3 context name, e.g. <code>VF:1</code>. The Context field in the node overrides it. (V3 only)</p>
     <p><code>msg.oid</code> may contain the oid of a table to request.</p>
     <p>OID must be numeric. iso. is the same a 1. </p>
     <p>The node will output <code>msg.payload</code> and <code>msg.oid</code>.</p>
@@ -508,6 +531,7 @@
             auth: { value: "noAuthNoPriv", required: true },
             authprot: { value: "MD5", required: true },
             privprot: { value: "DES", required: true },
+            contextName: { value: "" },
             oids: { value: "" },
             name: { value: "" }
         },
@@ -563,6 +587,10 @@
         <input type="text" id="node-input-username" placeholder="username">
     </div>
     <div class="form-row form-row-snmpv3">
+        <label for="node-input-contextName"><i class="fa fa-sitemap"></i> Context</label>
+        <input type="text" id="node-input-contextName" placeholder="optional, e.g. VF:1">
+    </div>
+    <div class="form-row form-row-snmpv3">
         <label for="node-input-auth"><i class="fa fa-user-secret"></i> Auth.</label>
         <select type="text" id="node-input-auth" style="width:150px;">
             <option value="noAuthNoPriv">noAuthNoPriv</option>
@@ -608,6 +636,7 @@
     <p><code>msg.username</code> may contain the username. (V3 only)</p>
     <p><code>msg.authkey</code> may contain the digest security key. (V3 only)</p>
     <p><code>msg.privkey</code> may contain the encryption security key. (V3 only)</p>
+    <p><code>msg.context</code> may contain the SNMPv3 context name, e.g. <code>VF:1</code>. The Context field in the node overrides it. (V3 only)</p>
     <p><code>msg.oid</code> may contain the oid of a table to request.</p>
     <p>OID must be numeric. iso. is the same a 1. </p>
     <p>The node will output <code>msg.payload</code> and <code>msg.oid</code>.</p>
@@ -627,6 +656,7 @@
             auth: { value: "noAuthNoPriv", required: true },
             authprot: { value: "MD5", required: true },
             privprot: { value: "DES", required: true },
+            contextName: { value: "" },
             oids: { value: "" },
             name: { value: "" }
         },

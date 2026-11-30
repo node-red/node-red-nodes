@@ -54,6 +54,7 @@ module.exports = function (RED) {
             node.privkey = node.credentials.privkey;
         }
         node.timeout = Number(config.timeout || 5) * 1000;
+        node.snmpContext = config.contextName;
     }
 
     function prepareSnmpOptions(node, msg) {
@@ -123,6 +124,10 @@ module.exports = function (RED) {
 
         if (msg.engineID) {
             options.engineID = msg.engineID;//The engineID used for SNMPv3 communications, given as a hex string - defaults to a system-generated engineID containing elements of random
+        }
+        const ctx = node.snmpContext || msg.context;
+        if (ctx) {
+            options.context = ctx;
         }
         if (msg.backoff) {
             options.backoff = msg.backoff;//The factor by which to increase the timeout for every retry, defaults to 1 for no increase
