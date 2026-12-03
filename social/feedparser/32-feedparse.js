@@ -33,7 +33,10 @@ module.exports = function(RED) {
                 }
                 let feed;
                 try {
-                    feed = parseFeed(await response.text())
+                    const contentType = response.headers.get("content-type") || "";
+                    const charset = /(?:^|;)\s*charset\s*=\s*(?:"([^"]+)"|([^;\s]+))/i.exec(contentType);
+                    const decoder = new TextDecoder(charset ? charset[1] || charset[2] : "utf-8");
+                    feed = parseFeed(decoder.decode(await response.arrayBuffer()))
                 }
                 catch (error) {
                     node.error("Failed Parse: "+node.url, error)
