@@ -425,7 +425,7 @@
         '29':'5', '31':'6', '32':'12', '33':'13', '35':'19', '36':'16', '37':'26', '38':'20', '40':'21'
     }
     var pinsInUse = {};
-    var validPinValues = Object.values(bcm2pin);
+    var validPinValues = Object.keys(bcm2pin);
     var isEnvVar = function (value) {
         var re = /^\${([0-9a-zA-Z_]+)}$/;
         var match = value.match(re);
