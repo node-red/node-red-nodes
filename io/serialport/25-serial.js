@@ -124,8 +124,10 @@ module.exports = function(RED) {
         });
 
         function setCallback(node) {
+            var port = serialPool.get(node.serialConfig);
+            if (node.port === port) { return; }
             node.status({fill:"grey",shape:"dot",text:"node-red:common.status.not-connected"});
-            node.port = serialPool.get(node.serialConfig);
+            node.port = port;
 
             node.port.on('data', function(msgout) {
                 node.send(msgout);
@@ -153,7 +155,6 @@ module.exports = function(RED) {
 
         if (this.serialConfig) {
             var node = this;
-            node.port = serialPool.get(this.serialConfig);
             // Serial Out
             node.on("input",function(msg) {
                 if (msg.hasOwnProperty("baudrate")) {
@@ -185,12 +186,14 @@ module.exports = function(RED) {
 
             let serialConfig = this.serialConfig;
             serialConfig.on('start', function() {
-                node.port = serialPool.get(serialConfig);
                 setCallback(node);
             });
 
             // Serial In
             function setCallback(node) {
+                var port = serialPool.get(node.serialConfig);
+                if (node.port === port) { return; }
+                node.port = port;
                 node.port.on('data', function (msgout, sender) {
                     // serial request will only process incoming data pertaining to its own request (i.e. when it's at the head of the queue)
                     if (sender !== node) { return; }
