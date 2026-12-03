@@ -431,10 +431,12 @@ module.exports = function(RED) {
             node.on("input", function(msg, send, done) {
                 const topic = node.topic || msg.topic;
                 if (typeof topic === "string" && topic.length > 0 && msg.payload) {
-                    try {
-                        msg.payload = JSON.stringify(msg.payload);
-                    } catch {
-                        msg.payload = `${msg.payload}`;
+                    if (typeof msg.payload !== "string") {
+                        try {
+                            msg.payload = JSON.stringify(msg.payload);
+                        } catch {
+                            msg.payload = `${msg.payload}`;
+                        }
                     }
                     node.serverConnection.publish(topic, msg.payload, msg.headers || {});
                 } else if (typeof topic === "string" && topic.length == 0) {
