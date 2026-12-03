@@ -36,6 +36,8 @@ SNMP oids fetcher. Can fetch a single or comma separated list of oids. Triggered
 
 `msg.privkey` may contain the encryption security key. (v3 only)
 
+`msg.context` may contain the SNMPv3 context name. (v3 only)
+
 `msg.oid` may contain a comma separated list of oids to search for. (no spaces)
 
 The host configured in the edit config will override `msg.host`. Leave blank if you want to use `msg.host` to provide input.
@@ -47,6 +49,8 @@ The username configured in the edit config will override `msg.username`. Leave b
 The digest security key configured in the edit config will override `msg.authkey`. Leave blank if you want to use `msg.authkey` to provide input.
 
 The encryption security key configured in the edit config will override `msg.privkey`. Leave blank if you want to use `msg.privkey` to provide input.
+
+The context configured in the edit config will override `msg.context`. Leave blank if you want to use `msg.context` to provide input.
 
 The oids configured in the edit config will override `msg.oid`. Leave blank if you
 want to use `msg.oid` to provide input.
@@ -67,6 +71,8 @@ SNMP sets the value of one or more OIDs.
 `msg.authkey` may contain the digest security key. (v3 only)
 
 `msg.privkey` may contain the encryption security key. (v3 only)
+
+`msg.context` may contain the SNMPv3 context name. (v3 only)
 
 `msg.varbinds` may contain an array of varbind JSON objects e.g.:
 ```
@@ -113,6 +119,8 @@ The digest security key configured in the edit config will override `msg.authkey
 
 The encryption security key configured in the edit config will override `msg.privkey`. Leave blank if you want to use `msg.privkey` to provide input.
 
+The context configured in the edit config will override `msg.context`. Leave blank if you want to use `msg.context` to provide input.
+
 The varbinds configured in the edit config will override `msg.varbinds`. Leave blank if you want to use `msg.varbinds` to provide input.
 
 
@@ -131,6 +139,8 @@ Simple SNMP table oid fetcher. Triggered by any input.
 
 `msg.privkey` may contain the encryption security key. (v3 only)
 
+`msg.context` may contain the SNMPv3 context name. (v3 only)
+
 `msg.oid` may contain a comma separated list of oids to search for. (no spaces)
 
 The host configured in the edit config will override `msg.host`. Leave blank if you want to use `msg.host` to provide input.
@@ -142,6 +152,8 @@ The username configured in the edit config will override `msg.username`. Leave b
 The digest security key configured in the edit config will override `msg.authkey`. Leave blank if you want to use `msg.authkey` to provide input.
 
 The encryption security key configured in the edit config will override `msg.privkey`. Leave blank if you want to use `msg.privkey` to provide input.
+
+The context configured in the edit config will override `msg.context`. Leave blank if you want to use `msg.context` to provide input.
 
 The oid configured in the edit config will override `msg.oid`. Leave blank if you
 want to use `msg.oid` to provide input.
@@ -163,6 +175,8 @@ Simple SNMP oid subtree fetcher. Triggered by any input. Reads from OID specifie
 
 `msg.privkey` may contain the encryption security key. (v3 only)
 
+`msg.context` may contain the SNMPv3 context name. (v3 only)
+
 `msg.oid` may contain the oid of a single table to search for.
 
 The host configured in the edit config will override `msg.host`. Leave blank if you want to use `msg.host` to provide input.
@@ -174,6 +188,8 @@ The username configured in the edit config will override `msg.username`. Leave b
 The digest security key configured in the edit config will override `msg.authkey`. Leave blank if you want to use `msg.authkey` to provide input.
 
 The encryption security key configured in the edit config will override `msg.privkey`. Leave blank if you want to use `msg.privkey` to provide input.
+
+The context configured in the edit config will override `msg.context`. Leave blank if you want to use `msg.context` to provide input.
 
 The oid configured in the edit config will override `msg.oid`. Leave blank if you
 want to use `msg.oid` to provide input.
@@ -195,6 +211,8 @@ Simple SNMP oid walker fetcher. Triggered by any input. Reads from OID specified
 
 `msg.privkey` may contain the encryption security key. (v3 only)
 
+`msg.context` may contain the SNMPv3 context name. (v3 only)
+
 `msg.oid` may contain the oid of a single table to search for.
 
 The host configured in the edit config will override `msg.host`. Leave blank if you want to use `msg.host` to provide input.
@@ -206,6 +224,8 @@ The username configured in the edit config will override `msg.username`. Leave b
 The digest security key configured in the edit config will override `msg.authkey`. Leave blank if you want to use `msg.authkey` to provide input.
 
 The encryption security key configured in the edit config will override `msg.privkey`. Leave blank if you want to use `msg.privkey` to provide input.
+
+The context configured in the edit config will override `msg.context`. Leave blank if you want to use `msg.context` to provide input.
 
 The oid configured in the edit config will override `msg.oid`. Leave blank if you
 want to use `msg.oid` to provide input.
