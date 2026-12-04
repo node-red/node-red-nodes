@@ -1,4 +1,6 @@
 
+var assert = require('assert');
+var cbor = require('cbor-x');
 var should = require("should");
 var helper = require("node-red-node-test-helper");
 var testNode = require('../../../parsers/cbor/70-cbor.js');
@@ -98,4 +100,51 @@ describe('cbor node', function() {
         });
     });
 
+    var cases = [
+        ['object', {timestamp: BigInt('9007199254740993')}],
+        ['array', [BigInt('9007199254740993'), BigInt('-9007199254740993')]],
+        ['nested object', {readings: [{value: BigInt('9007199254740993')}]}],
+        ['standalone integer', BigInt('9007199254740993')],
+        ['ordinary object', {value: 42, text: 'reading'}]
+    ];
+    cases.forEach(function(testCase) {
+        ['encode', 'decode'].forEach(function(direction) {
+            it('should ' + direction + ' a ' + testCase[0] + ' without losing precision or reporting an error', function(done) {
+                helper.load(testNode, [
+                    {id:'n1', type:'cbor', wires:[['n2']]},
+                    {id:'n2', type:'helper'}
+                ], function() {
+                    var n1 = helper.getNode('n1');
+                    var n2 = helper.getNode('n2');
+                    n2.on('input', function(msg) {
+                        try {
+                            var result = direction === 'encode' ? cbor.decode(msg.payload) : msg.payload;
+                            assert.deepStrictEqual(result, testCase[1]);
+                            assert.strictEqual(n1.error.called, false);
+                            assert.match(n1.status.lastCall.args[0].text, direction === 'encode' ? /o->b/ : /b->o/);
+                            done();
+                        } catch (err) { done(err); }
+                    });
+                    try {
+                        n1.emit('input', {payload: direction === 'encode' ? testCase[1] : cbor.encode(testCase[1])});
+                        if (direction === 'encode' && n1.error.called) {
+                            done(new Error(String(n1.error.lastCall.args[0])));
+                        }
+                    } catch (err) { done(err); }
+                });
+            });
+        });
+    });
+
+    it('should preserve an error for genuinely invalid CBOR', function(done) {
+        helper.load(testNode, [{id:'n1', type:'cbor'}], function() {
+            var n1 = helper.getNode('n1');
+            n1.emit('input', {payload:Buffer.from([0xff])});
+            try {
+                assert.strictEqual(n1.error.calledOnce, true);
+                assert.strictEqual(n1.status.lastCall.args[0].text, 'not a cbor buffer');
+                done();
+            } catch (err) { done(err); }
+        });
+    });
 });
