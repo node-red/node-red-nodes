@@ -3,6 +3,10 @@ module.exports = function(RED) {
     "use strict";
     var cbor = require('cbor-x');
 
+    function statusReplacer(key, value) {
+        return typeof value === 'bigint' ? value.toString() : value;
+    }
+
     function CborNode(n) {
         RED.nodes.createNode(this,n);
         this.property = n.property||"payload";
@@ -20,7 +24,7 @@ module.exports = function(RED) {
                             node.status({text:l +" b->o "+ value.toString().length});
                         }
                         else {
-                            node.status({text:l +" b->o "+ JSON.stringify(value).length});
+                            node.status({text:l +" b->o "+ JSON.stringify(value, statusReplacer).length});
                         }
                     }
                     catch (e) {
@@ -34,7 +38,7 @@ module.exports = function(RED) {
                         le = value.toString().length;
                     }
                     else {
-                        le = JSON.stringify(value).length;
+                        le = JSON.stringify(value, statusReplacer).length;
                     }
                     value = cbor.encode(value);
                     RED.util.setMessageProperty(msg,node.property,value);
