@@ -67,6 +67,10 @@ module.exports = function(RED) {
             node.port = serialPool.get(serialConfig);
         });
 
+        this.on("close", function(done) {
+            serialPool.close(this.serialConfig.serialport,done);
+        });
+
         node.on("input",function(msg) {
             if (msg.hasOwnProperty("baudrate")) {
                 var baud = parseInt(msg.baudrate);
