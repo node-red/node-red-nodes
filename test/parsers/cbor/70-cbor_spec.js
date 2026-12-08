@@ -137,12 +137,16 @@ describe('cbor node', function() {
     });
 
     it('should preserve an error for genuinely invalid CBOR', function(done) {
-        helper.load(testNode, [{id:'n1', type:'cbor'}], function() {
+        helper.load(testNode, [
+            {id:'n1', type:'cbor', wires:[['n2']]},
+            {id:'n2', type:'helper'}
+        ], function() {
             var n1 = helper.getNode('n1');
-            n1.emit('input', {payload:Buffer.from([0xff])});
+            n1.emit('input', {payload:Buffer.from([0x1a, 0x00])});
             try {
                 assert.strictEqual(n1.error.calledOnce, true);
                 assert.strictEqual(n1.status.lastCall.args[0].text, 'not a cbor buffer');
+                assert.strictEqual(n1.send.called, false);
                 done();
             } catch (err) { done(err); }
         });
