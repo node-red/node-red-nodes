@@ -48,7 +48,7 @@
         "multilang-sentiment": "1.2.0",
         "ngeohash": "0.6.4",
         "node-pop3": "0.15.5",
-        "node-red": "5.0.10",
+        "node-red": "5.0.11",
         "node-red-node-test-helper": "0.3.6",
         "nodemailer": "10.6.7",
         "proxyquire": "2.1.3",
