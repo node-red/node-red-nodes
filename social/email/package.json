@@ -1,14 +1,14 @@
 {
   "name": "node-red-node-email",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "description": "Node-RED nodes to send and receive simple emails.",
   "dependencies": {
     "imap": "0.8.19",
-    "node-pop3": "0.11.0",
-    "mailparser": "3.9.28",
-    "nodemailer": "10.0.10",
-    "smtp-server": "3.19.13",
-    "semver": "5.7.2"
+    "node-pop3": "0.15.5",
+    "mailparser": "3.15.5",
+    "nodemailer": "10.6.7",
+    "smtp-server": "3.21.12",
+    "semver": "5.7.3"
   },
   "bundledDependencies": [
     "imap",
