@@ -20,7 +20,7 @@ module.exports = function(RED) {
             var reduce = node.reduce;
             if (this.mult === "single") { top = "a"; }
 
-            if ((v.hasOwnProperty(top) !== true) || msg.hasOwnProperty("reset")) {
+            if ((v.hasOwnProperty(top) !== true) || Object.prototype.hasOwnProperty.call(msg,"reset")) {
                 v[top] = {};
                 v[top].a = [];
                 v[top].tot = 0;
