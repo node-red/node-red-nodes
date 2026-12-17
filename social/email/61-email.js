@@ -39,14 +39,14 @@ module.exports = function (RED) {
             this.inputs = 1;
             this.repeat = 0;
         }
-        if (this.credentials && this.credentials.hasOwnProperty("userid")) {
+        if (this.credentials && Object.prototype.hasOwnProperty.call(this.credentials,"userid")) {
             this.userid = this.credentials.userid;
         }
         else if (this.authtype !== "NONE") {
             this.error(RED._("email.errors.nouserid"));
         }
         if (this.authtype === "BASIC") {
-            if (this.credentials && this.credentials.hasOwnProperty("password")) {
+            if (this.credentials && Object.prototype.hasOwnProperty.call(this.credentials,"password")) {
                 this.password = this.credentials.password;
             }
             else {
@@ -109,7 +109,7 @@ module.exports = function (RED) {
                 }
             }
 
-            if (msg.hasOwnProperty("payload")) {
+            if (Object.prototype.hasOwnProperty.call(msg,"payload")) {
                 send = send || function () { node.send.apply(node, arguments) };
                 if (smtpTransport) {
                     node.status({ fill: "blue", shape: "dot", text: "email.status.sending" });
@@ -128,13 +128,13 @@ module.exports = function (RED) {
                         sendopts.bcc = msg.bcc;
                         sendopts.replyTo = msg.replyTo;
                     }
-                    if (msg.hasOwnProperty("topic") && msg.topic === '') { sendopts.subject = ""; }
+                    if (Object.prototype.hasOwnProperty.call(msg,"topic") && msg.topic === '') { sendopts.subject = ""; }
                     else { sendopts.subject = msg.topic || msg.title || "Message from Node-RED"; } // subject line
-                    if (msg.hasOwnProperty("header") && msg.header.hasOwnProperty("message-id")) {
+                    if (Object.prototype.hasOwnProperty.call(msg,"header") && Object.prototype.hasOwnProperty.call(msg.header,"message-id")) {
                         sendopts.inReplyTo = msg.header["message-id"];
                         sendopts.subject = "Re: " + sendopts.subject;
                     }
-                    if (msg.hasOwnProperty("envelope")) { sendopts.envelope = msg.envelope; }
+                    if (Object.prototype.hasOwnProperty.call(msg,"envelope")) { sendopts.envelope = msg.envelope; }
                     if (Buffer.isBuffer(msg.payload)) { // if it's a buffer in the payload then auto create an attachment instead
                         if (!msg.filename) {
                             var fe = "bin";
@@ -146,11 +146,11 @@ module.exports = function (RED) {
                         }
                         var fname = msg.filename.replace(/^.*[\\\/]/, '') || "attachment.bin";
                         sendopts.attachments = [{ content: msg.payload, filename: fname }];
-                        if (msg.hasOwnProperty("headers") && msg.headers.hasOwnProperty("content-type")) {
+                        if (Object.prototype.hasOwnProperty.call(msg,"headers") && Object.prototype.hasOwnProperty.call(msg.headers,"content-type")) {
                             sendopts.attachments[0].contentType = msg.headers["content-type"];
                         }
                         // Create some body text..
-                        if (msg.hasOwnProperty("description")) { sendopts.text = msg.description; }
+                        if (Object.prototype.hasOwnProperty.call(msg,"description")) { sendopts.text = msg.description; }
                         else { sendopts.text = RED._("email.default-message", { filename: fname }); }
                     }
                     else {
@@ -158,12 +158,12 @@ module.exports = function (RED) {
                         sendopts.text = payload; // plaintext body
                         if (/<[a-z][\s\S]*>/i.test(payload)) {
                             sendopts.html = payload; // html body
-                            if (msg.hasOwnProperty("plaintext")) {
+                            if (Object.prototype.hasOwnProperty.call(msg,"plaintext")) {
                                 var plaintext = RED.util.ensureString(msg.plaintext);
                                 sendopts.text = plaintext; // plaintext body - specific plaintext version
                             }
                         }
-                        if (msg.attachments) {
+                        if (Object.prototype.hasOwnProperty.call(msg,"attachments")) {
                             if (!Array.isArray(msg.attachments)) { sendopts.attachments = [msg.attachments]; }
                             else { sendopts.attachments = msg.attachments; }
                             for (const attachment of sendopts.attachments) {
@@ -242,14 +242,14 @@ module.exports = function (RED) {
             this.repeat = 0;
         }
 
-        if (this.credentials && this.credentials.hasOwnProperty("userid")) {
+        if (this.credentials && Object.prototype.hasOwnProperty.call(this.credentials,"userid")) {
             this.userid = this.credentials.userid;
         }
         else if (this.authtype !== "NONE") {
             this.error(RED._("email.errors.nouserid"));
         }
         if (this.authtype === "BASIC") {
-            if (this.credentials && this.credentials.hasOwnProperty("password")) {
+            if (this.credentials && Object.prototype.hasOwnProperty.call(this.credentials,"password")) {
                 this.password = this.credentials.password;
             }
             else {
@@ -519,7 +519,7 @@ module.exports = function (RED) {
                                 imap.getBoxes(function (err, boxes) {
                                     if (err) { return; }
                                     for (var prop in boxes) {
-                                        if (boxes.hasOwnProperty(prop)) {
+                                        if (Object.prototype.hasOwnProperty.call(boxes, prop)) {
                                             if (boxes[prop].children) {
                                                 boxs.push(prop + "/{" + Object.keys(boxes[prop].children) + '}');
                                             }
