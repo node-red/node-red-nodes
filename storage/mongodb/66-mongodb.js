@@ -42,7 +42,7 @@ module.exports = function(RED) {
             url += "?" + this.connectOptions;
         }
 
-        console.log("MongoDB URL: " + url);
+        //console.log("MongoDB URL: " + url);
         this.url = url;
     }
 
@@ -202,7 +202,7 @@ module.exports = function(RED) {
         var noerror = true;
 
         var connectToDB = function() {
-            console.log("connecting:  " + node.mongoConfig.url);
+            //console.log("connecting:  " + node.mongoConfig.url);
             MongoClient.connect(node.mongoConfig.url, function(err,client) {
                 if (err) {
                     node.status({fill:"red",shape:"ring",text:RED._("mongodb.status.error")});
