@@ -5,6 +5,10 @@
         <input type="text" id="node-input-name" placeholder="Name">
     </div>
     <div class="form-row">
+        <label for="node-input-allowhtml"><i class="fa fa-code"></i> Allow HTML</label>
+        <input type="checkbox" id="node-input-allowhtml">
+    </div>
+    <div class="form-row">
         <label for="node-input-property"><i class="fa fa-ellipsis-h"></i> <span data-i18n="node-red:common.label.property"></span></label>
         <input type="text" id="node-input-property" style="width:70%;"/>
     </div>
@@ -16,8 +20,8 @@
     <p>All other message types are ignored.</p>
     <p>Uses the markdown-it library - You can see a demo
         <a href="https://markdown-it.github.io/">here</a>.</p>
-    <p>It is configured with html, linkify and typographer options turned on.</p>
-
+    <p>It is configured with linkify and typographer options turned on.
+        HTML tags are optional, but you do risk allowing un-sanitised HTML if enabled.</p>
 </script>
 
 <script type="text/javascript">
@@ -26,6 +30,7 @@
         color:"#DEBD5C",
         defaults: {
             name: {value:""},
+            allowhtml: {value:false},
             property: {value:"payload",required:true}
         },
         inputs:1,

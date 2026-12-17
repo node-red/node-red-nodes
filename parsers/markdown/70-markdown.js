@@ -2,12 +2,12 @@
 module.exports = function(RED) {
     "use strict";
     var markdownNode = function(n) {
-        var md = require('markdown-it')({html:true, linkify:true, typographer:true});
-
         RED.nodes.createNode(this,n);
 
         this.property = n.property || "payload";
+        this.allowhtml = n.allowhtml || false;
         var node = this;
+        var md = require('markdown-it')({html:node.allowhtml, linkify:true, typographer:true});
 
         node.on("input", function(msg) {
             var value = RED.util.getMessageProperty(msg, node.property);
