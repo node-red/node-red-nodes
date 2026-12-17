@@ -233,6 +233,7 @@ module.exports = function (RED) {
         this.disposition = n.disposition || "None"; // "None", "Delete", "Read"
         this.criteria = n.criteria || "UNSEEN"; // "ALL", "ANSWERED", "FLAGGED", "SEEN", "UNANSWERED", "UNFLAGGED", "UNSEEN"
         this.authtype = n.authtype || "BASIC";
+        this.verifyCerts = n.verifyCerts || false;
         this.statusTimer = null;
         this.statusDelay = 7000; // 7s
         this.statusErr = false; // If Error, do not set status -> connected
@@ -424,7 +425,7 @@ module.exports = function (RED) {
                         port: node.inport,
                         tls: node.useSSL,
                         autotls: node.autotls,
-                        tlsOptions: { rejectUnauthorized: false },
+                        tlsOptions: { rejectUnauthorized: node.verifyCerts },
                         connTimeout: tout,
                         authTimeout: tout
                     });
@@ -444,7 +445,7 @@ module.exports = function (RED) {
                         port: node.inport,
                         tls: node.useSSL,
                         autotls: node.autotls,
-                        tlsOptions: { rejectUnauthorized: false },
+                        tlsOptions: { rejectUnauthorized: node.verifyCerts },
                         connTimeout: tout,
                         authTimeout: tout
                     });
@@ -855,12 +856,13 @@ module.exports = function (RED) {
 
                 if (!validateUserList(userList)) {
                     callback(new Error("Invalid user list"));
+                    return; // stop further execution if user list is invalid
                 }
 
                 let id = userList.findIndex(function (item) {
                     return item.name === auth.username;
                 });
-                if (id >= 0 && userList[id].password === auth.password) {
+                if (id >= 0 && crypto.timingSafeEqual(Buffer.from(userList[id].password, "utf16le"), Buffer.from(auth.password, "utf16le"))) {
                     callback(null, { user: id + 1 });
                 } else {
                     callback(new Error("Invalid username or password"));
