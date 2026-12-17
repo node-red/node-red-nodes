@@ -11,6 +11,10 @@
             <option value="RO" data-i18n="sqlite.label.readOnly"></option>
         </select>
     </div>
+    <div class="form-row">
+        <label > </label>
+        <input type="checkbox" id="node-config-input-ext" style="display:inline-block; width:20px; vertical-align:baseline;"> <span data-i18n="sqlite.label.allowExtensions"></span>
+    </div>
     <div class="form-tips" data-i18n="[html]sqlite.tips.memoryDb"></div>
 </script>
 
@@ -19,7 +23,8 @@
         category: 'config',
         defaults: {
             db: {value:"", required:true},
-            mode: {value:"RWC"}
+            mode: {value:"RWC"},
+            ext: {value:false}
         },
         label: function() {
             return this.db;

@@ -1,6 +1,6 @@
 {
     "name": "node-red-node-sqlite",
-    "version": "2.0.1",
+    "version": "3.0.0",
     "description": "A sqlite node for Node-RED",
     "dependencies": {
         "sqlite3": "^6.0.1"
@@ -11,7 +11,7 @@
         "directory": "tree/master/storage/sqlite"
     },
     "engines": {
-        "node": ">=18"
+        "node": ">=22"
     },
     "license": "Apache-2.0",
     "keywords": [

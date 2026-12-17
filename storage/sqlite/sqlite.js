@@ -8,6 +8,7 @@ module.exports = function(RED) {
 
         this.dbname = n.db;
         this.mod = n.mode;
+        this.ext = n.ext;
         if (n.mode === "RWC") { this.mode = sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE; }
         if (n.mode === "RW") { this.mode = sqlite3.OPEN_READWRITE; }
         if (n.mode === "RO") { this.mode = sqlite3.OPEN_READONLY; }
@@ -139,6 +140,10 @@ module.exports = function(RED) {
 
             node.on("input", function(msg) {
                 if (msg.hasOwnProperty("extension")) {
+                    if (!node.mydbConfig.ext) {
+                        node.error("Extensions not allowed",msg);
+                        return;
+                    }
                     node.mydbConfig.db.loadExtension(msg.extension, function(err) {
                         if (err) { node.error(err,msg); }
                         else { doQuery(msg); }
