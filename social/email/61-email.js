@@ -19,6 +19,7 @@ module.exports = function (RED) {
     var nodemailer = require("nodemailer");
     var simpleParser = require("mailparser").simpleParser;
     var SMTPServer = require("smtp-server").SMTPServer;
+    var crypto = require('crypto');
     //var microMTA = require("micromta").microMTA;
     var fs = require('fs');
 
@@ -862,7 +863,13 @@ module.exports = function (RED) {
                 let id = userList.findIndex(function (item) {
                     return item.name === auth.username;
                 });
-                if (id >= 0 && crypto.timingSafeEqual(Buffer.from(userList[id].password, "utf16le"), Buffer.from(auth.password, "utf16le"))) {
+                if (
+                    id >= 0 &&
+                    crypto.timingSafeEqual(
+                        crypto.createHash("sha256").update(String(userList[id].password), "utf16le").digest(),
+                        crypto.createHash("sha256").update(String(auth.password), "utf16le").digest()
+                    )
+                ) {
                     callback(null, { user: id + 1 });
                 } else {
                     callback(new Error("Invalid username or password"));
