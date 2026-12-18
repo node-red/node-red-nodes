@@ -31,7 +31,7 @@ module.exports = function(RED) {
             this.password = n.password;
         }
         if (this.user) {
-            url += this.user+":"+this.password+"@";
+            url += encodeURIComponent(this.user)+":"+(this.password ? encodeURIComponent(this.password) : "")+"@";
         }
         if (clustered) {
             url += this.hostname + "/" + this.db
