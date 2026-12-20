@@ -91,6 +91,16 @@ describe('Pi keyboard diagnostics', function() {
         assert.strictEqual(node.error.callCount, 2);
         clock.tick(2000);
     });
+    it('keeps suppressing the same error across an empty stream', function() {
+        fail(children[0], permissionError.stderr);
+        clock.tick(2000);
+        children[1].stdout.emit('data', Buffer.from('0,0\n'));
+        children[1].emit('close', 0);
+        clock.tick(2000);
+        fail(children[2], permissionError.stderr);
+        assert.strictEqual(node.error.callCount, 1);
+        clock.tick(2000);
+    });
     it('reports a different error on the next attempt', function() {
         fail(children[0], permissionError.stderr);
         clock.tick(2000);

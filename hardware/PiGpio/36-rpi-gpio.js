@@ -308,12 +308,16 @@ module.exports = function(RED) {
                 var d = data.toString().trim().split("\n");
                 for (var i = 0; i < d.length; i++) {
                     if (d[i] !== '') {
-                        lastError = "";
                         var b = d[i].trim().split(",");
+                        var code = Number(b[0]);
+                        // The reader emits 0,0 at EOF even when there was no key input.
+                        if (code > 0) {
+                            lastError = "";
+                        }
                         var act = "up";
                         if (b[1] === "1") { act = "down"; }
                         if (b[1] === "2") { act = "repeat"; }
-                        node.send({ topic:"pi/key", payload:Number(b[0]), action:act });
+                        node.send({ topic:"pi/key", payload:code, action:act });
                     }
                 }
             });
