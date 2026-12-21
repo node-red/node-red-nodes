@@ -31,6 +31,7 @@ class SerialPortStub extends EventEmitter {
             callback(null);
         });
     }
+    flush() { this.flushed = true; }
     write(data, callback) {
         this.emit("write", data);
         if (callback) { callback(); }
@@ -158,6 +159,54 @@ describe("Serial control", function() {
             helper.getNode("control").receive(Object.assign({}, msg));
             assert.strictEqual((await result).payload.serialbaud, 9600);
         });
+    });
+
+    ["serial in", "serial out", "serial request"].forEach(function(type) {
+        it("keeps the shared port open when only " + type + " is closed", async function() {
+            var state = await load(type);
+            var port = state.node.port.serial;
+            await state.node.close();
+            assert.strictEqual(port.isOpen, true);
+            port.emit("data", Buffer.from("hi\n"));
+            await drain();
+            assert.strictEqual(state.second.length, 1);
+            assert.strictEqual(state.received.length, 0);
+        });
+    });
+
+    it("closes the port when the last node using it closes", async function() {
+        var state = await load("serial in");
+        var port = state.node.port.serial;
+        await state.node.close();
+        await helper.getNode("second").close();
+        await helper.getNode("control").close();
+        assert.strictEqual(port.isOpen, false);
+    });
+
+    it("does not revive a closed node when the port is restarted", async function() {
+        var state = await load("serial in");
+        var config = helper.getNode("config");
+        var before = config.listenerCount("start");
+        await state.node.close();
+        assert.strictEqual(config.listenerCount("start"), before - 1);
+    });
+
+    it("moves serial control to the new port after stop and start", async function() {
+        await load("serial in");
+        await control({enabled:false});
+        await control({enabled:true});
+        var control_ = helper.getNode("control");
+        assert.strictEqual(control_.port, helper.getNode("second").port);
+    });
+
+    it("drops the waiting requests of a closed serial request node", async function() {
+        var state = await load("serial request");
+        var port = state.node.port;
+        state.node.receive({payload:"one"});
+        state.node.receive({payload:"two"});
+        await drain();
+        await state.node.close();
+        assert.strictEqual(port.queue.length, 1);
     });
 
     ["serial in", "serial request"].forEach(function(type) {
