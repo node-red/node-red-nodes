@@ -134,6 +134,14 @@ module.exports = function(RED) {
             node.port = port;
 
             node.port.on('data', function(msgout) {
+                // A shared port delivers the same object to each listener.
+                if (this.listenerCount('data') > 1) {
+                    msgout = RED.util.cloneMessage(msgout);
+                    // A cloned Buffer can still share the original bytes.
+                    if (Buffer.isBuffer(msgout.payload)) {
+                        msgout.payload = Buffer.from(msgout.payload);
+                    }
+                }
                 node.send(msgout);
             });
             node.port.on('ready', function() {
@@ -202,8 +210,7 @@ module.exports = function(RED) {
                     // serial request will only process incoming data pertaining to its own request (i.e. when it's at the head of the queue)
                     if (sender !== node) { return; }
                     node.status({ fill: "green", shape: "dot", text: "node-red:common.status.ok" });
-                    msgout.status = "OK";
-                    node.send(msgout);
+                    node.send(Object.assign({}, msgout, {status:"OK"}));
                 });
                 node.port.on('timeout', function (msgout, sender) {
                     if (sender !== node) { return; }
