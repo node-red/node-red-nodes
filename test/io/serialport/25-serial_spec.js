@@ -1,13 +1,16 @@
+
 var assert = require("assert");
 var EventEmitter = require("events");
 var helper = require("node-red-node-test-helper");
 var proxyquire = require("proxyquire").noCallThru();
+var sinon = require("sinon");
 
 // Replace only the hardware boundary; run the real nodes and serial pool.
 class SerialPortStub extends EventEmitter {
     constructor(options, callback) {
         super();
         this.path = options.path;
+        this.baudRate = options.baudRate;
         this.isOpen = false;
         setImmediate(() => {
             this.isOpen = true;
@@ -20,6 +23,13 @@ class SerialPortStub extends EventEmitter {
             this.isOpen = false;
             this.emit("close");
             callback();
+        });
+    }
+    update(options, callback) {
+        setImmediate(() => {
+            if (this.updateError) { return callback(this.updateError); }
+            this.baudRate = options.baudRate;
+            callback(null);
         });
     }
     write(data, callback) {
@@ -40,7 +50,7 @@ function once(emitter, event) {
     return new Promise(resolve => emitter.once(event, resolve));
 }
 
-describe("Serial control reconnects", function() {
+describe("Serial control", function() {
     before(function(done) { helper.startServer(done); });
     after(function(done) { helper.stopServer(done); });
     afterEach(function() { return helper.unload(); });
@@ -68,8 +78,61 @@ describe("Serial control reconnects", function() {
     async function control(payload) {
         var result = once(helper.getNode("control-output"), "input");
         helper.getNode("control").receive({payload:payload});
-        await result;
+        return (await result).payload;
     }
+
+    async function setBaud(node, baudrate) {
+        node.receive({baudrate:baudrate});
+        await drain();
+    }
+
+    ["serial out", "serial request"].forEach(function(type) {
+        describe("baudrate sent to " + type, function() {
+            it("is reported by serial control", async function() {
+                var state = await load(type);
+                await setBaud(state.node, "19200");
+                assert.strictEqual(state.node.port.serial.baudRate, 19200);
+                assert.strictEqual((await control({})).serialbaud, 19200);
+            });
+
+            it("is not reported if the update fails", async function() {
+                var state = await load(type);
+                var errors = [];
+                state.node.on("call:error", call => errors.push(call));
+                state.node.port.serial.updateError = new Error("update failed");
+                await setBaud(state.node, "19200");
+                assert.strictEqual(errors.length, 1);
+                assert.strictEqual((await control({})).serialbaud, 9600);
+            });
+
+            it("is kept after an unexpected close", async function() {
+                var state = await load(type);
+                var previous = state.node.port.serial;
+                await setBaud(state.node, "19200");
+                var clock = sinon.useFakeTimers({toFake:["setTimeout", "clearTimeout"]});
+                try {
+                    previous.emit("close");
+                    clock.tick(15000);
+                } finally {
+                    clock.restore();
+                }
+                var port = state.node.port.serial;
+                assert.notStrictEqual(port, previous);
+                assert.strictEqual(port.baudRate, 19200);
+            });
+
+            it("is kept after stop and restart", async function() {
+                var state = await load(type);
+                await setBaud(state.node, "19200");
+                var closed = once(state.node.port.serial, "close");
+                await control({enabled:false});
+                await closed;
+                await control({enabled:true});
+                // serial out re-fetches its port on 'start'
+                assert.strictEqual(state.node.port.serial.baudRate, 19200);
+            });
+        });
+    });
 
     ["serial in", "serial request"].forEach(function(type) {
         it("delivers one " + type + " message without a control restart", async function() {

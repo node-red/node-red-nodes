@@ -369,7 +369,15 @@ module.exports = function(RED) {
                             return payload;
                         },
                         write: function(m,cb) { this.serial.write(m,cb); },
-                        update: function(m,cb) { this.serial.update(m,cb); },
+                        update: function(m,cb) {
+                            this.serial.update(m, function(err) {
+                                if (!err && m.baudRate) {
+                                    baud = m.baudRate; // used if the port reconnects
+                                    serialConfig.serialbaud = baud; // used by serial control
+                                }
+                                if (cb) { cb.apply(this, arguments); }
+                            });
+                        },
                         enqueue: function(msg,sender,cb) {
                             var payload = this.encodePayload(msg.payload);
                             var qobj = {
