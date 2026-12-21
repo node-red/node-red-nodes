@@ -1,9 +1,9 @@
 {
     "name"          : "node-red-node-msgpack",
-    "version"       : "1.2.2",
+    "version"       : "1.3.0",
     "description"   : "A Node-RED node to pack and unpack objects to msgpack format",
     "dependencies"  : {
-        "msgpack-lite"   : "^0.1.26"
+        "msgpack-lite"   : "^0.2.4"
     },
     "repository" : {
         "type":"git",
@@ -19,7 +19,7 @@
     },
     "author": {
         "name": "Dave Conway-Jones",
-        "email": "ceejay@vnet.ibm.com",
+        "email": "dceejay@gmail.com",
         "url": "http://nodered.org"
     }
 }
