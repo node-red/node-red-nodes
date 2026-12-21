@@ -1,4 +1,3 @@
-
 var assert = require("assert");
 var EventEmitter = require("events");
 var helper = require("node-red-node-test-helper");
@@ -131,6 +130,33 @@ describe("Serial control", function() {
                 // serial out re-fetches its port on 'start'
                 assert.strictEqual(state.node.port.serial.baudRate, 19200);
             });
+        });
+    });
+
+    ["serial out", "serial request"].forEach(function(type) {
+        it("writes nothing from " + type + " without a payload, but applies baudrate", async function() {
+            var state = await load(type);
+            var port = state.node.port.serial;
+            var writes = 0;
+            var errors = [];
+            port.on("write", () => writes++);
+            state.node.on("call:error", call => errors.push(call));
+            state.node.receive({baudrate:"19200"});
+            state.node.receive({payload:undefined});
+            await drain();
+            assert.strictEqual(writes, 0);
+            assert.strictEqual(errors.length, 0);
+            assert.strictEqual(port.baudRate, 19200);
+        });
+    });
+
+    [{}, {payload:undefined}, {payload:null}].forEach(function(msg, index) {
+        var label = ["no payload", "an undefined payload", "a null payload"][index];
+        it("reports the config from serial control for " + label, async function() {
+            await load("serial in");
+            var result = once(helper.getNode("control-output"), "input");
+            helper.getNode("control").receive(Object.assign({}, msg));
+            assert.strictEqual((await result).payload.serialbaud, 9600);
         });
     });
 

@@ -85,7 +85,7 @@ module.exports = function(RED) {
                     });
                 }
             }
-            if (!msg.hasOwnProperty("payload")) { return; } // do nothing unless we have a payload
+            if (msg.payload === undefined) { return; } // do nothing unless we have a payload
             var payload = node.port.encodePayload(msg.payload);
             node.port.write(payload,function(err,res) {
                 if (err) {
@@ -174,7 +174,7 @@ module.exports = function(RED) {
                         });
                     }
                 }
-                if (!msg.hasOwnProperty("payload")) { return; } // do nothing unless we have a payload
+                if (msg.payload === undefined) { return; } // do nothing unless we have a payload
                 if (msg.hasOwnProperty("count") && (typeof msg.count === "number") && (node.serialConfig.out === "count")) {
                     node.serialConfig.newline = msg.count;
                 }
@@ -263,15 +263,16 @@ module.exports = function(RED) {
             node.status({fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits});
         });
         node.on("input",function(msg) {
+            const payload = msg.payload || {};
             if (msg.hasOwnProperty("flush") && msg.flush === true) { node.port.serial.flush(); }
-            if (configProps.some((p) => { return msg.payload.hasOwnProperty(p) })) {
-                msg.payload.enabled = msg.payload.hasOwnProperty('enabled') ? msg.payload.enabled : true;
-                node.serialConfig.changePort(msg.payload);
+            if (configProps.some((p) => { return payload.hasOwnProperty(p) })) {
+                payload.enabled = payload.hasOwnProperty('enabled') ? payload.enabled : true;
+                node.serialConfig.changePort(payload);
             }
             var stat = {fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits}
-            if (msg.payload.hasOwnProperty("enabled")) {
-                node.serialConfig.enabled = msg.payload.enabled;
-                if (msg.payload.enabled === true || msg.payload.enabled === "true") {
+            if (payload.hasOwnProperty("enabled")) {
+                node.serialConfig.enabled = payload.enabled;
+                if (payload.enabled === true || payload.enabled === "true") {
                     node.serialConfig.emit('start');
                 }
                 else {
