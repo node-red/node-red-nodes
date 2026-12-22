@@ -1,6 +1,6 @@
 {
     "name"          : "node-red-node-mongodb",
-    "version"       : "0.2.6",
+    "version"       : "0.2.7",
     "description"   : "Node-RED nodes to talk to a Mongo database",
     "dependencies"  : {
         "mongodb"   : "^3.7.4"

@@ -31,8 +31,10 @@
         "flow"
     ],
     "devDependencies": {
+        "@rowanmanning/feed-parser": "2.1.5",
         "cbor-x": "^1.6.0",
         "exif": "0.6.0",
+        "exifreader": "4.45.1",
         "feedparser": "2.6.1",
         "grunt": "1.6.3",
         "grunt-cli": "1.5.0",
@@ -41,31 +43,32 @@
         "grunt-lint-inline": "1.0.0",
         "grunt-simple-mocha": "0.4.1",
         "imap": "0.8.19",
-        "mailparser": "3.15.5",
-        "markdown-it": "15.1.0",
+        "mailparser": "3.15.7",
+        "markdown-it": "15.2.0",
         "mocha": "6.2.3",
-        "msgpack-lite": "0.1.26",
+        "msgpack-lite": "0.2.4",
         "multilang-sentiment": "1.2.0",
         "ngeohash": "0.6.4",
         "node-pop3": "0.15.5",
-        "node-red": "5.0.11",
+        "node-red": "5.0.12",
         "node-red-node-test-helper": "0.3.6",
-        "nodemailer": "10.6.7",
+        "nodemailer": "10.6.10",
         "proxyquire": "2.1.3",
         "pushbullet": "3.0.0",
         "sentiment": "2.1.0",
         "should": "13.2.3",
         "sinon": "7.5.0",
-        "smtp-server": "3.21.12",
+        "smtp-server": "3.23.0",
         "stomp-client": "0.9.0",
         "supertest": "4.0.2",
+        "tail": "^2.2.6",
         "when": "3.7.8"
     },
     "overrides": {
         "utf7": {
             "semver": "5.7.2"
         },
-        "lodash": "4.18.0",
+        "lodash": "4.18.1",
         "minimatch": "3.1.5",
         "grunt-jscs": {
             "jscs": {

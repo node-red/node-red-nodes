@@ -54,7 +54,7 @@ module.exports = function(RED) {
                     }
                     node.stopped = false;
                 }
-                else {
+                else if (msg.payload !== undefined) {
                     if (!Buffer.isBuffer(msg.payload)) {
                         if (typeof msg.payload === "object") { msg.payload = JSON.stringify(msg.payload); }
                         if (typeof msg.payload !== "string") { msg.payload = msg.payload.toString(); }
@@ -101,8 +101,9 @@ module.exports = function(RED) {
                     }
                     else {
                         if (data && (data.length !== 0)) {
-                            lastmsg.payload = data;
-                            node.send([lastmsg,null,null]);
+                            var o = RED.util.cloneMessage(lastmsg);
+                            o.payload = data;
+                            node.send([o,null,null]);
                         }
                     }
                 });
@@ -111,8 +112,9 @@ module.exports = function(RED) {
                     if (node.op === "string") { data = data.toString(); }
                     if (node.op === "number") { data = Number(data); }
                     node.debug("err: "+data);
-                    lastmsg.payload = data;
-                    node.send([null,lastmsg,null]);
+                    var e = RED.util.cloneMessage(lastmsg);
+                    e.payload = data;
+                    node.send([null,e,null]);
                 });
 
                 node.child.on('close', function (code,signal) {

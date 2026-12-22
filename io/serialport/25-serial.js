@@ -48,6 +48,40 @@ module.exports = function(RED) {
     }
     RED.nodes.registerType("serial-port",SerialPortNode);
 
+    // Connect a node to the shared port for as long as the node exists. The port is
+    // replaced by serial control stop/start, so re-attach on every 'start'.
+    function useSerialPort(node, listeners) {
+        const config = node.serialConfig;
+        function detach() {
+            if (!node.port) { return; }
+            Object.keys(listeners).forEach(e => node.port.off(e, listeners[e]));
+            node.port.users.delete(node);
+        }
+        function attach() {
+            const port = serialPool.get(config);
+            if (node.port === port) { return; }
+            detach();
+            node.port = port;
+            port.users.add(node);
+            Object.keys(listeners).forEach(e => port.on(e, listeners[e]));
+        }
+        config.on('start', attach);
+        node.on('close', function(done) {
+            config.removeListener('start', attach);
+            detach();
+            serialPool.release(node.port, done);
+        });
+        attach();
+    }
+
+    function statusListeners(node) {
+        return {
+            ready: () => node.status({fill:"green",shape:"dot",text:"node-red:common.status.connected"}),
+            closed: () => node.status({fill:"red",shape:"ring",text:"node-red:common.status.not-connected"}),
+            stopped: () => node.status({fill:"grey",shape:"ring",text:"serial.status.stopped"})
+        };
+    }
+
     // receives msgs and sends them to the serial port
     function SerialOutNode(n) {
         RED.nodes.createNode(this,n);
@@ -60,17 +94,6 @@ module.exports = function(RED) {
 
         this.serial = n.serial;
         var node = this;
-        node.port = serialPool.get(this.serialConfig);
-        var serialConfig = this.serialConfig;
-
-        this.serialConfig.on('start', function() {
-            node.port = serialPool.get(serialConfig);
-        });
-
-        this.on("close", function(done) {
-            serialPool.close(this.serialConfig.serialport,done);
-        });
-
         node.on("input",function(msg) {
             if (msg.hasOwnProperty("baudrate")) {
                 var baud = parseInt(msg.baudrate);
@@ -85,7 +108,7 @@ module.exports = function(RED) {
                     });
                 }
             }
-            if (!msg.hasOwnProperty("payload")) { return; } // do nothing unless we have a payload
+            if (msg.payload === undefined) { return; } // do nothing unless we have a payload
             var payload = node.port.encodePayload(msg.payload);
             node.port.write(payload,function(err,res) {
                 if (err) {
@@ -94,15 +117,7 @@ module.exports = function(RED) {
                 }
             });
         });
-        node.port.on('ready', function() {
-            node.status({fill:"green",shape:"dot",text:"node-red:common.status.connected"});
-        });
-        node.port.on('closed', function() {
-            node.status({fill:"red",shape:"ring",text:"node-red:common.status.not-connected"});
-        });
-        node.port.on('stopped', function() {
-            node.status({fill:"grey",shape:"ring",text:"serial.status.stopped"});
-        });
+        useSerialPort(node, statusListeners(node));
     }
     RED.nodes.registerType("serial out",SerialOutNode);
 
@@ -119,21 +134,9 @@ module.exports = function(RED) {
         this.serial = n.serial;
         var node = this;
 
-        this.serialConfig.on('start', function() {
-            setCallback(node, node.serialConfig);
-        });
-
-        this.on("close", function(done) {
-                serialPool.close(this.serialConfig.serialport,done);
-        });
-
-        function setCallback(node) {
-            var port = serialPool.get(node.serialConfig);
-            if (node.port === port) { return; }
-            node.status({fill:"grey",shape:"dot",text:"node-red:common.status.not-connected"});
-            node.port = port;
-
-            node.port.on('data', function(msgout) {
+        node.status({fill:"grey",shape:"dot",text:"node-red:common.status.not-connected"});
+        useSerialPort(node, Object.assign(statusListeners(node), {
+            data: function(msgout) {
                 // A shared port delivers the same object to each listener.
                 if (this.listenerCount('data') > 1) {
                     msgout = RED.util.cloneMessage(msgout);
@@ -143,18 +146,8 @@ module.exports = function(RED) {
                     }
                 }
                 node.send(msgout);
-            });
-            node.port.on('ready', function() {
-                node.status({fill:"green",shape:"dot",text:"node-red:common.status.connected"});
-            });
-            node.port.on('closed', function() {
-                node.status({fill:"red",shape:"ring",text:"node-red:common.status.not-connected"});
-            });
-            node.port.on('stopped', function() {
-                node.status({fill:"grey",shape:"ring",text:"serial.status.stopped"});
-            });
-        }
-        setCallback(node)
+            }
+        }));
     }
     RED.nodes.registerType("serial in",SerialInNode);
 
@@ -182,7 +175,7 @@ module.exports = function(RED) {
                         });
                     }
                 }
-                if (!msg.hasOwnProperty("payload")) { return; } // do nothing unless we have a payload
+                if (msg.payload === undefined) { return; } // do nothing unless we have a payload
                 if (msg.hasOwnProperty("count") && (typeof msg.count === "number") && (node.serialConfig.out === "count")) {
                     node.serialConfig.newline = msg.count;
                 }
@@ -196,52 +189,29 @@ module.exports = function(RED) {
                 });
             });
 
-            let serialConfig = this.serialConfig;
-            serialConfig.on('start', function() {
-                setCallback(node);
+            node.on("close", function() {
+                // forget requests not yet sent - the head of the queue is already in flight
+                node.port.queue = node.port.queue.filter((q,i) => i === 0 || q.sender !== node);
             });
-
             // Serial In
-            function setCallback(node) {
-                var port = serialPool.get(node.serialConfig);
-                if (node.port === port) { return; }
-                node.port = port;
-                node.port.on('data', function (msgout, sender) {
-                    // serial request will only process incoming data pertaining to its own request (i.e. when it's at the head of the queue)
+            useSerialPort(node, Object.assign(statusListeners(node), {
+                // serial request only processes data for its own request (i.e. when it's at the head of the queue)
+                data: function(msgout, sender) {
                     if (sender !== node) { return; }
                     node.status({ fill: "green", shape: "dot", text: "node-red:common.status.ok" });
                     node.send(Object.assign({}, msgout, {status:"OK"}));
-                });
-                node.port.on('timeout', function (msgout, sender) {
+                },
+                timeout: function(msgout, sender) {
                     if (sender !== node) { return; }
                     msgout.status = "ERR_TIMEOUT";
                     node.status({ fill: "red", shape: "ring", text: "serial.status.timeout" });
                     node.send(msgout);
-                });
-                node.port.on('ready', function () {
-                    node.status({ fill: "green", shape: "dot", text: "node-red:common.status.connected" });
-                });
-                node.port.on('closed', function () {
-                    node.status({ fill: "red", shape: "ring", text: "node-red:common.status.not-connected" });
-                });
-                node.port.on('stopped', function() {
-                    node.status({fill:"grey",shape:"ring",text:"serial.status.stopped"});
-                });
-            }
-            setCallback(node);
+                }
+            }));
         }
         else {
             this.error(RED._("serial.errors.missing-conf"), {});
         }
-
-        this.on("close", function(done) {
-            if (this.serialConfig) {
-                serialPool.close(this.serialConfig.serialport,done);
-            }
-            else {
-                done();
-            }
-        });
     }
     RED.nodes.registerType("serial request", SerialRequestNode);
 
@@ -262,23 +232,21 @@ module.exports = function(RED) {
 
         this.serial = n.serial;
         var node = this;
-        node.port = serialPool.get(node.serialConfig);
-        node.port.on('stopped', function() {
-            node.status({fill:"grey",shape:"ring",text:"serial.status.stopped"});
-        });
-        node.port.on('ready', function() {
-            node.status({fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits});
+        useSerialPort(node, {
+            stopped: () => node.status({fill:"grey",shape:"ring",text:"serial.status.stopped"}),
+            ready: () => node.status({fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits})
         });
         node.on("input",function(msg) {
+            const payload = msg.payload || {};
             if (msg.hasOwnProperty("flush") && msg.flush === true) { node.port.serial.flush(); }
-            if (configProps.some((p) => { return msg.payload.hasOwnProperty(p) })) {
-                msg.payload.enabled = msg.payload.hasOwnProperty('enabled') ? msg.payload.enabled : true;
-                node.serialConfig.changePort(msg.payload);
+            if (configProps.some((p) => { return payload.hasOwnProperty(p) })) {
+                payload.enabled = payload.hasOwnProperty('enabled') ? payload.enabled : true;
+                node.serialConfig.changePort(payload);
             }
             var stat = {fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits}
-            if (msg.payload.hasOwnProperty("enabled")) {
-                node.serialConfig.enabled = msg.payload.enabled;
-                if (msg.payload.enabled === true || msg.payload.enabled === "true") {
+            if (payload.hasOwnProperty("enabled")) {
+                node.serialConfig.enabled = payload.enabled;
+                if (payload.enabled === true || payload.enabled === "true") {
                     node.serialConfig.emit('start');
                 }
                 else {
@@ -358,7 +326,10 @@ module.exports = function(RED) {
                         _closing: false,
                         tout: null,
                         queue: [],
+                        id: id,
+                        users: new Set(),
                         on: function(a,b) { this._emitter.on(a,b); },
+                        off: function(a,b) { this._emitter.removeListener(a,b); },
                         close: function(cb) { this.serial.close(cb); },
                         encodePayload: function (payload) {
                             if (!Buffer.isBuffer(payload)) {
@@ -376,7 +347,15 @@ module.exports = function(RED) {
                             return payload;
                         },
                         write: function(m,cb) { this.serial.write(m,cb); },
-                        update: function(m,cb) { this.serial.update(m,cb); },
+                        update: function(m,cb) {
+                            this.serial.update(m, function(err) {
+                                if (!err && m.baudRate) {
+                                    baud = m.baudRate; // used if the port reconnects
+                                    serialConfig.serialbaud = baud; // used by serial control
+                                }
+                                if (cb) { cb.apply(this, arguments); }
+                            });
+                        },
                         enqueue: function(msg,sender,cb) {
                             var payload = this.encodePayload(msg.payload);
                             var qobj = {
@@ -581,8 +560,17 @@ module.exports = function(RED) {
                             done();
                         });
                     }
-                    catch(err) { }
+                    catch(err) { done(); }
                     delete connections[port];
+                }
+                else {
+                    done();
+                }
+            },
+            // close the port only once no nodes are using it
+            release:function(connection,done) {
+                if (connection && connections[connection.id] === connection && connection.users.size === 0) {
+                    this.close(connection.id,done);
                 }
                 else {
                     done();

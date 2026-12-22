@@ -47,7 +47,7 @@
         category: 'config',
         color: "rgb(218, 196, 180)",
         defaults: {
-            hostname: {value: "127.0.0.1", required: true},
+            hostname: {value: "127.0.0.1", required: true, validate: function(v) { return /^[a-zA-Z0-9.-]+$/.test(v); }},
             topology: {value: "direct", required: true},
             connectOptions: {value: "", required: false},
             port: {value: 27017, required: true},

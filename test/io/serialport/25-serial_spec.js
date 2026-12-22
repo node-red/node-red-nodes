@@ -2,12 +2,14 @@ var assert = require("assert");
 var EventEmitter = require("events");
 var helper = require("node-red-node-test-helper");
 var proxyquire = require("proxyquire").noCallThru();
+var sinon = require("sinon");
 
 // Replace only the hardware boundary; run the real nodes and serial pool.
 class SerialPortStub extends EventEmitter {
     constructor(options, callback) {
         super();
         this.path = options.path;
+        this.baudRate = options.baudRate;
         this.isOpen = false;
         setImmediate(() => {
             this.isOpen = true;
@@ -22,6 +24,14 @@ class SerialPortStub extends EventEmitter {
             callback();
         });
     }
+    update(options, callback) {
+        setImmediate(() => {
+            if (this.updateError) { return callback(this.updateError); }
+            this.baudRate = options.baudRate;
+            callback(null);
+        });
+    }
+    flush() { this.flushed = true; }
     write(data, callback) {
         this.emit("write", data);
         if (callback) { callback(); }
@@ -40,7 +50,7 @@ function once(emitter, event) {
     return new Promise(resolve => emitter.once(event, resolve));
 }
 
-describe("Serial control reconnects", function() {
+describe("Serial control", function() {
     before(function(done) { helper.startServer(done); });
     after(function(done) { helper.stopServer(done); });
     afterEach(function() { return helper.unload(); });
@@ -68,8 +78,136 @@ describe("Serial control reconnects", function() {
     async function control(payload) {
         var result = once(helper.getNode("control-output"), "input");
         helper.getNode("control").receive({payload:payload});
-        await result;
+        return (await result).payload;
     }
+
+    async function setBaud(node, baudrate) {
+        node.receive({baudrate:baudrate});
+        await drain();
+    }
+
+    ["serial out", "serial request"].forEach(function(type) {
+        describe("baudrate sent to " + type, function() {
+            it("is reported by serial control", async function() {
+                var state = await load(type);
+                await setBaud(state.node, "19200");
+                assert.strictEqual(state.node.port.serial.baudRate, 19200);
+                assert.strictEqual((await control({})).serialbaud, 19200);
+            });
+
+            it("is not reported if the update fails", async function() {
+                var state = await load(type);
+                var errors = [];
+                state.node.on("call:error", call => errors.push(call));
+                state.node.port.serial.updateError = new Error("update failed");
+                await setBaud(state.node, "19200");
+                assert.strictEqual(errors.length, 1);
+                assert.strictEqual((await control({})).serialbaud, 9600);
+            });
+
+            it("is kept after an unexpected close", async function() {
+                var state = await load(type);
+                var previous = state.node.port.serial;
+                await setBaud(state.node, "19200");
+                var clock = sinon.useFakeTimers({toFake:["setTimeout", "clearTimeout"]});
+                try {
+                    previous.emit("close");
+                    clock.tick(15000);
+                } finally {
+                    clock.restore();
+                }
+                var port = state.node.port.serial;
+                assert.notStrictEqual(port, previous);
+                assert.strictEqual(port.baudRate, 19200);
+            });
+
+            it("is kept after stop and restart", async function() {
+                var state = await load(type);
+                await setBaud(state.node, "19200");
+                var closed = once(state.node.port.serial, "close");
+                await control({enabled:false});
+                await closed;
+                await control({enabled:true});
+                // serial out re-fetches its port on 'start'
+                assert.strictEqual(state.node.port.serial.baudRate, 19200);
+            });
+        });
+    });
+
+    ["serial out", "serial request"].forEach(function(type) {
+        it("writes nothing from " + type + " without a payload, but applies baudrate", async function() {
+            var state = await load(type);
+            var port = state.node.port.serial;
+            var writes = 0;
+            var errors = [];
+            port.on("write", () => writes++);
+            state.node.on("call:error", call => errors.push(call));
+            state.node.receive({baudrate:"19200"});
+            state.node.receive({payload:undefined});
+            await drain();
+            assert.strictEqual(writes, 0);
+            assert.strictEqual(errors.length, 0);
+            assert.strictEqual(port.baudRate, 19200);
+        });
+    });
+
+    [{}, {payload:undefined}, {payload:null}].forEach(function(msg, index) {
+        var label = ["no payload", "an undefined payload", "a null payload"][index];
+        it("reports the config from serial control for " + label, async function() {
+            await load("serial in");
+            var result = once(helper.getNode("control-output"), "input");
+            helper.getNode("control").receive(Object.assign({}, msg));
+            assert.strictEqual((await result).payload.serialbaud, 9600);
+        });
+    });
+
+    ["serial in", "serial out", "serial request"].forEach(function(type) {
+        it("keeps the shared port open when only " + type + " is closed", async function() {
+            var state = await load(type);
+            var port = state.node.port.serial;
+            await state.node.close();
+            assert.strictEqual(port.isOpen, true);
+            port.emit("data", Buffer.from("hi\n"));
+            await drain();
+            assert.strictEqual(state.second.length, 1);
+            assert.strictEqual(state.received.length, 0);
+        });
+    });
+
+    it("closes the port when the last node using it closes", async function() {
+        var state = await load("serial in");
+        var port = state.node.port.serial;
+        await state.node.close();
+        await helper.getNode("second").close();
+        await helper.getNode("control").close();
+        assert.strictEqual(port.isOpen, false);
+    });
+
+    it("does not revive a closed node when the port is restarted", async function() {
+        var state = await load("serial in");
+        var config = helper.getNode("config");
+        var before = config.listenerCount("start");
+        await state.node.close();
+        assert.strictEqual(config.listenerCount("start"), before - 1);
+    });
+
+    it("moves serial control to the new port after stop and start", async function() {
+        await load("serial in");
+        await control({enabled:false});
+        await control({enabled:true});
+        var control_ = helper.getNode("control");
+        assert.strictEqual(control_.port, helper.getNode("second").port);
+    });
+
+    it("drops the waiting requests of a closed serial request node", async function() {
+        var state = await load("serial request");
+        var port = state.node.port;
+        state.node.receive({payload:"one"});
+        state.node.receive({payload:"two"});
+        await drain();
+        await state.node.close();
+        assert.strictEqual(port.queue.length, 1);
+    });
 
     it("isolates binary replies from in-place edits by a serial input", async function() {
         var state = await load("serial request", "bin");
