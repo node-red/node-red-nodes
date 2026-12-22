@@ -187,6 +187,7 @@ if len(sys.argv) > 2:
                 sys.exit(0)
 
     elif cmd == "kbd":  # catch keyboard button events
+        file = None
         try:
             while not os.path.isdir("/dev/input/by-path"):
                 sleep(10)
@@ -203,11 +204,14 @@ if len(sys.argv) > 2:
                     print("%u,%u" % (code, value))
                 event = file.read(EVENT_SIZE)
             print("0,0")
-            file.close()
+        except (IOError, OSError, subprocess.CalledProcessError) as err:
+            sys.stderr.write("Failed to read keyboard: %s\n" % err)
+            sys.exit(1)
+        except KeyboardInterrupt:
             sys.exit(0)
-        except:
-            file.close()
-            sys.exit(0)
+        finally:
+            if file is not None:
+                file.close()
 
 elif len(sys.argv) > 1:
     cmd = sys.argv[1].lower()
