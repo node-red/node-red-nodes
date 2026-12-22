@@ -136,7 +136,17 @@ module.exports = function(RED) {
 
         node.status({fill:"grey",shape:"dot",text:"node-red:common.status.not-connected"});
         useSerialPort(node, Object.assign(statusListeners(node), {
-            data: msgout => node.send(msgout)
+            data: function(msgout) {
+                // A shared port delivers the same object to each listener.
+                if (this.listenerCount('data') > 1) {
+                    msgout = RED.util.cloneMessage(msgout);
+                    // A cloned Buffer can still share the original bytes.
+                    if (Buffer.isBuffer(msgout.payload)) {
+                        msgout.payload = Buffer.from(msgout.payload);
+                    }
+                }
+                node.send(msgout);
+            }
         }));
     }
     RED.nodes.registerType("serial in",SerialInNode);
@@ -189,8 +199,7 @@ module.exports = function(RED) {
                 data: function(msgout, sender) {
                     if (sender !== node) { return; }
                     node.status({ fill: "green", shape: "dot", text: "node-red:common.status.ok" });
-                    msgout.status = "OK";
-                    node.send(msgout);
+                    node.send(Object.assign({}, msgout, {status:"OK"}));
                 },
                 timeout: function(msgout, sender) {
                     if (sender !== node) { return; }
