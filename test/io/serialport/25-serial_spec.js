@@ -161,6 +161,20 @@ describe("Serial control", function() {
         });
     });
 
+    it("isolates the request payload of a serial request from edits by a serial input", async function() {
+        var state = await load("serial request");
+        var port = state.node.port.serial;
+        var written = once(port, "write");
+        state.node.receive({payload:Buffer.from("abc")});
+        await written;
+        port.emit("data", Buffer.from("ok\n"));
+        await drain();
+        assert.strictEqual(state.received.length, 1);
+        assert.strictEqual(state.second.length, 1);
+        state.second[0].request_payload[0] = 0;
+        assert.strictEqual(state.received[0].request_payload.toString(), "abc");
+    });
+
     ["serial in", "serial out", "serial request"].forEach(function(type) {
         it("keeps the shared port open when only " + type + " is closed", async function() {
             var state = await load(type);

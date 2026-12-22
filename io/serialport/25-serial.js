@@ -144,6 +144,9 @@ module.exports = function(RED) {
                     if (Buffer.isBuffer(msgout.payload)) {
                         msgout.payload = Buffer.from(msgout.payload);
                     }
+                    if (Buffer.isBuffer(msgout.request_payload)) {
+                        msgout.request_payload = Buffer.from(msgout.request_payload);
+                    }
                 }
                 node.send(msgout);
             }
