@@ -248,7 +248,7 @@ module.exports = function(RED) {
 
                             coll.find(selector).project(msg.projection).sort(msg.sort).limit(limit).skip(skip).toArray(function(err, items) {
                                 if (err) {
-                                    node.error(err);
+                                    node.error(err,msg);
                                 }
                                 else {
                                     msg.payload = items;
@@ -264,7 +264,7 @@ module.exports = function(RED) {
                             selector = ensureValidSelectorObject(msg.payload);
                             coll.count(selector, function(err, count) {
                                 if (err) {
-                                    node.error(err);
+                                    node.error(err,msg);
                                 }
                                 else {
                                     msg.payload = count;
@@ -276,13 +276,13 @@ module.exports = function(RED) {
                             msg.payload = (Array.isArray(msg.payload)) ? msg.payload : [];
                             coll.aggregate(msg.payload, function(err, cursor) {
                                 if (err) {
-                                    node.error(err);
+                                    node.error(err,msg);
                                 }
                                 else {
                                      cursor.toArray(function(cursorError, cursorDocs) {
                                        //console.log(cursorDocs);
                                        if (cursorError) {
-                                         node.error(cursorError);
+                                         node.error(cursorError,msg);
                                        }
                                        else {
                                          msg.payload = cursorDocs;

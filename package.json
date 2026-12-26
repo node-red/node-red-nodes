@@ -89,7 +89,7 @@
         }
     },
     "engines": {
-        "node": ">=22"
+        "node": ">=22.13"
     },
     "dependencies": {
         "jshint": "2.13.6",
