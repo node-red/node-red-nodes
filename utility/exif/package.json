@@ -1,9 +1,9 @@
 {
     "name": "node-red-node-exif",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "description": "A Node-RED node that extracts Exif information from image buffers.",
     "dependencies": {
-        "exifreader": "4.45.1"
+        "exifreader": "4.59.0"
     },
     "bundledDependencies": [
         "exifreader"
