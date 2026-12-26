@@ -33,7 +33,6 @@
     "devDependencies": {
         "@rowanmanning/feed-parser": "2.1.5",
         "cbor-x": "^1.6.12",
-        "exif": "0.6.0",
         "exifreader": "4.59.0",
         "feedparser": "2.6.1",
         "grunt": "1.6.3",

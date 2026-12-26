@@ -1,8 +1,17 @@
-
 module.exports = function(RED) {
     "use strict";
     var PushOver = require('pushover-notifications');
     var fs = require('fs');
+    var path = require('path');
+
+    // Pushover needs a filename for an attachment, so work one out from the image data
+    function nameImage(data) {
+        var start = data.toString('hex',0,4);
+        if (start.indexOf('ffd8ff') === 0) { return { name:'image.jpg', type:'image/jpeg', data:data }; }
+        if (start === '89504e47') { return { name:'image.png', type:'image/png', data:data }; }
+        if (start === '47494638') { return { name:'image.gif', type:'image/gif', data:data }; }
+        return { name:'attachment', data:data };
+    }
 
     function PushoverNode(n) {
         RED.nodes.createNode(this,n);
@@ -33,7 +42,8 @@ module.exports = function(RED) {
 
         this.on("input",function(msg) {
             var title = node.title || msg.topic || "Node-RED";
-            var pri = node.priority || msg.priority || 0;
+            // a priority of 0 or blank in the node (0 is the default) lets msg.priority set it
+            var pri = Number(node.priority) || msg.priority || 0;
             var dev = node.device || msg.device;
             var sound = node.sound || msg.sound || null;
             var url = node.url || msg.url || null;
@@ -99,11 +109,11 @@ module.exports = function(RED) {
                     // Treat attachment as a path
                     fs.readFile(attachment,function(err, data) {
                         if (err) {
-                            node.error("[57-pushover.js] Error: File Read Error: "+err);
+                            node.error("[57-pushover.js] Error: File Read Error: "+err,msg);
                             return;
                         }
-                        pushmsg.file = { data: data };
-                        pushMessage(pushmsg);
+                        pushmsg.file = { name: path.basename(attachment), data: data };
+                        pushMessage(pushmsg,msg);
                     });
                     return;
                 }
@@ -119,13 +129,13 @@ module.exports = function(RED) {
                     // Unset these temporary values
                     attachmentBuffer = attachmentString = undefined;
                     // attach the buffer
-                    pushmsg.file = { data:attachment };
+                    pushmsg.file = nameImage(attachment);
                 }
                 else if (typeof(msg.attachment) === 'object' && msg.attachment.hasOwnProperty('name') && msg.attachment.hasOwnProperty('data')) {
                     pushmsg.file = msg.attachment;
                 }
                 else if (attachment) {
-                    node.error("[57-pushover.js] Error: attachment property must be a path to a local file or a Buffer containing an image, or an object containing both name and data properties");
+                    node.error("[57-pushover.js] Error: attachment property must be a path to a local file or a Buffer containing an image, or an object containing both name and data properties",msg);
                     return;
                 }
                 pushMessage(pushmsg,msg);
@@ -141,10 +151,10 @@ module.exports = function(RED) {
                 else {
                     try {
                         var responseObject = JSON.parse(response);
-                        if (responseObject.status !== 1) { node.error("[57-pushover.js] Error: "+response); }
+                        if (responseObject.status !== 1) { node.error("[57-pushover.js] Error: "+response,msg); }
                     }
                     catch(e) {
-                        node.error("[57-pushover.js] Error: "+response);
+                        node.error("[57-pushover.js] Error: "+response,msg);
                     }
                 }
             });
