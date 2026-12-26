@@ -1,6 +1,6 @@
 {
     "name": "node-red-nodes",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Node-RED-nodes package to hold the test framework ONLY - use npm to install individual nodes",
     "homepage": "http://nodered.org",
     "license": "Apache-2.0",
@@ -32,9 +32,9 @@
     ],
     "devDependencies": {
         "@rowanmanning/feed-parser": "2.1.5",
-        "cbor-x": "^1.6.0",
+        "cbor-x": "^1.6.12",
         "exif": "0.6.0",
-        "exifreader": "4.45.1",
+        "exifreader": "4.49.0",
         "feedparser": "2.6.1",
         "grunt": "1.6.3",
         "grunt-cli": "1.5.0",
@@ -43,8 +43,8 @@
         "grunt-lint-inline": "1.0.0",
         "grunt-simple-mocha": "0.4.1",
         "imap": "0.8.19",
-        "mailparser": "3.15.7",
-        "markdown-it": "15.2.0",
+        "mailparser": "3.15.14",
+        "markdown-it": "15.2.1",
         "mocha": "6.2.3",
         "msgpack-lite": "0.2.4",
         "multilang-sentiment": "1.2.0",
@@ -58,7 +58,7 @@
         "sentiment": "2.1.0",
         "should": "13.2.3",
         "sinon": "7.5.0",
-        "smtp-server": "3.23.0",
+        "smtp-server": "3.23.4",
         "sqlite3": "^6.0.1",
         "stomp-client": "0.9.0",
         "supertest": "4.0.2",
@@ -89,7 +89,7 @@
         }
     },
     "engines": {
-        "node": ">=20"
+        "node": ">=22"
     },
     "dependencies": {
         "jshint": "2.13.6",
