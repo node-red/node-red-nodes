@@ -59,6 +59,7 @@
         "should": "13.2.3",
         "sinon": "7.5.0",
         "smtp-server": "3.23.0",
+        "sqlite3": "^6.0.1",
         "stomp-client": "0.9.0",
         "supertest": "4.0.2",
         "tail": "^2.2.6",
