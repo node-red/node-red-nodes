@@ -2,6 +2,11 @@
 module.exports = function(RED) {
     "use strict";
     var SunCalc = require('suncalc');
+    // height of the sun in degrees at each event, as used by suncalc
+    var angles = {
+        nightEnd:-18, nauticalDawn:-12, dawn:-6, sunrise:-0.833, sunriseEnd:-0.3, goldenHourEnd:6,
+        goldenHour:6, sunsetStart:-0.3, sunset:-0.833, dusk:-6, nauticalDusk:-12, night:-18
+    };
 
     function SunNode(n) {
         RED.nodes.createNode(this,n);
@@ -26,8 +31,6 @@ module.exports = function(RED) {
             var e2 = nowMillis - endMillis - node.eoff;
             var s1 = new Date(startMillis + node.soff);
             var s2 = new Date(endMillis + node.eoff);
-            if (isNaN(e1)) { e1 = 1; }
-            if (isNaN(e2)) { e2 = -1; }
             var moon = SunCalc.getMoonIllumination(now);
             var moon2 = SunCalc.getMoonPosition(now, node.lat, node.lon);
             moon = Object.assign(moon, moon2);
@@ -47,6 +50,9 @@ module.exports = function(RED) {
             var sun = SunCalc.getPosition(now, node.lat, node.lon);
             sun.altitude = sun.altitude * 180 / Math.PI;
             sun.azimuth = sun.azimuth * 180 / Math.PI;
+            // near the poles an event may not happen on a given day, so see which side of it the sun is
+            if (isNaN(e1)) { e1 = (sun.altitude > angles[node.start]) ? 1 : -1; }
+            if (isNaN(e2)) { e2 = (sun.altitude > angles[node.end]) ? -1 : 1; }
             var msg = {payload:0, topic:"sun", sun:sun, moon:moon, start:s1, end:s2, now:now};
             if ((e1 > 0) && (e2 < 0)) { msg.payload = 1; }
             if (oldval == null && !node.sendAtStartup) { oldval = msg.payload; }
