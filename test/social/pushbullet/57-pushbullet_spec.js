@@ -1,4 +1,3 @@
-
 /*jshint expr: true*/
 
 var sinon = require('sinon');
@@ -10,22 +9,6 @@ var data = require("./data");
 var path = require("path");
 var helper = require("node-red-node-test-helper");
 
-// Mute "Starting/Stopping flows to stdout"
-
-//var flows = proxyquire('../../../.node-red/red/nodes/flows.js', {
-//var flows = proxyquire('../../../../../red/nodes/flows.js', {
-    //util: {
-        //log: function(msg) {
-            //if(!/ing flows/.test(msg)) {
-                //util.log(msg);
-            //}
-        //}
-    //}
-//});
-
-//var helper = require('../../../.node-red/test/nodes/helper.js');
-//var helper = require('../../../../../test/nodes/helper.js');
-
 var currentPB = null;
 var pushbulletStub = function() {
     var self = this;
@@ -34,6 +17,7 @@ var pushbulletStub = function() {
     this.streamEmitter = new EventEmitter();
     this.streamObj = {
         on: function(key, cb){ self.streamEmitter.on(key, cb);},
+        setMaxListeners: function(){},
         close: function(){},
         connect: function(){}
     }
@@ -79,697 +63,298 @@ var pushbulletNode = proxyquire("../../../social/pushbullet/57-pushbullet.js", {
     }
 });
 
-describe('pushbullet node', function() {
-    it.skip("input tests need updating for newer version of Sinon");
-    return;
-    //
-    // beforeEach(function(done) {
-    //     currentPB = new pushbulletStub();
-    //     helper.startServer(done);
-    // });
-    //
-    // afterEach(function(done) {
-    //     helper.unload();
-    //     helper.stopServer(done);
-    // });
-    //
-    // describe('loading and settings', function() {
-    //     it('loads', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"}];
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('gets user info', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"}];
-    //         var func = sinon.stub(currentPB, "me");
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //             func.yield(false, data.me);
-    //             helper.getNode("n1").me.then(function(me) {
-    //                 me.should.have.property("email", "john.doe@noma.il");
-    //                 done();
-    //             });
-    //         });
-    //     });
-    //
-    //     it.skip("input tests need updating for newer version of Sinon");
-    //     // it('gets user info, fail', function(done) {
-    //     //     var flow = [{id:"n1", type:"pushbullet-config"},
-    //     //         {id:"n2", type:"pushbullet", config: "n1"},
-    //     //         {id:"n3", type:"pushbullet in", config: "n1"}];
-    //     //     var func = sinon.spy(currentPB, "me");
-    //     //     helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //     //         var warn1 = sinon.spy(helper.getNode("n2"), "error");
-    //     //         //var warn2 = sinon.spy(helper.getNode("n3"), "error");
-    //     //         func.yield(true, null);
-    //     //         func.callCount.should.be.above(0);
-    //     //         //helper.getNode("n1").me.should.have.property("email", "john.doe@noma.il");
-    //     //         done();
-    //     //     });
-    //     // });
-    //
-    //     it('list devices', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"}];
-    //         var func = sinon.stub(currentPB, "devices");
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //             helper.request().get("/pushbullet/n1/devices").end(function(err, res) {
-    //                 var devs = JSON.parse(res.text);
-    //                 devs.should.have.length(2);
-    //                 done();
-    //             });
-    //
-    //             var ret = getReply();
-    //             ret.devices = data.devices;
-    //             func.yields(false, ret);
-    //         });
-    //     });
-    //
-    //     it('gets last modified', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"}];
-    //         var func = sinon.stub(currentPB, "history");
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //             func.yield(false, getPushReply('modified'));
-    //             helper.getNode("n1").last.then(function(last) {
-    //                 last.should.equal(1234);
-    //                 done();
-    //             });
-    //         });
-    //     });
-    //
-    //     it('gets last modified with no history', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"}];
-    //         var func = sinon.stub(currentPB, "history");
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //             func.yield(false, getReply());
-    //             helper.getNode("n1").last.then(function(last) {
-    //                 last.should.equal(0);
-    //                 done();
-    //             });
-    //         });
-    //     });
-    // });
-    //
-    // describe('backward compatiblity', function() {
-    //     it('should be valid', function(done) {
-    //         var flow = [{"id": "n1", "type": "pushbullet", "chan": "", "title": "topic"},
-    //             {id:"n3", type:"helper", wires: [["n1"]]}];
-    //         helper.load(pushbulletNode, flow, {n1:{pushkey:"key", deviceid: "dev"}}, function() {
-    //             var func = sinon.spy(currentPB, "note");
-    //             helper.getNode("n3").send({
-    //                 payload: "my note",
-    //             });
-    //             sinon.assert.calledWith(func, "dev", "topic", "my note");
-    //             done();
-    //         });
-    //     });
-    // });
-    //
-    // describe('defaults and msg optionals', function() {
-    //     it('defaults', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}];
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //             var func = sinon.spy(currentPB, "note");
-    //             helper.getNode("n3").send({
-    //                 payload: "my note",
-    //             });
-    //             helper.getNode("n1").me.then(function(){
-    //                 sinon.assert.calledWith(func, "john.doe@noma.il", "Node-RED", "my note");
-    //                 done();
-    //             });
-    //         });
-    //     });
-    //
-    //     it('no overrides', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "note", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "note");
-    //             helper.getNode("n3").send({
-    //                 payload: "my note",
-    //             });
-    //             sinon.assert.calledWith(func, "id", "title", "my note");
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('channel', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "note", title: "title", chan: "mychannel"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "note");
-    //             helper.getNode("n3").send({
-    //                 payload: "my note",
-    //             });
-    //             sinon.assert.calledWith(func, {channel_tag: "mychannel"}, "title", "my note");
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('channel from msg', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "note", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "note");
-    //             helper.getNode("n3").send({
-    //                 payload: "my note",
-    //                 channel: "mychannel"
-    //             });
-    //             sinon.assert.calledWith(func, {channel_tag: "mychannel"}, "title", "my note");
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('all optionals but defined in node', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "link", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "push");
-    //             helper.getNode("n3").send({
-    //                 deviceid: "over1",
-    //                 topic: "over2",
-    //                 pushtype: "note",
-    //                 payload: "payload"
-    //             });
-    //             sinon.assert.calledWith(func, "id", {type: "link", body: undefined, title:"title", url: "payload"});
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('all optionals', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "", title: ""},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "_msg_"}}, function() {
-    //             var func = sinon.spy(currentPB, "push");
-    //             helper.getNode("n3").send({
-    //                 deviceid: "over1",
-    //                 topic: "over2",
-    //                 payload: "over3",
-    //                 pushtype: "link"
-    //             });
-    //             sinon.assert.calledWith(func, "over1", {type: "link", body: undefined, title: "over2", url: "over3"});
-    //             done();
-    //         });
-    //     });
-    // });
-    //
-    // describe('output', function() {
-    //     it('note', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "note", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "note");
-    //             helper.getNode("n3").send({
-    //                 payload: "my note",
-    //             });
-    //             sinon.assert.calledWith(func, "id", "title", "my note");
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('link', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "link", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "push");
-    //             helper.getNode("n3").send({
-    //                 payload: "http://link",
-    //                 message: "message"
-    //             });
-    //             sinon.assert.calledWith(func, "id", {type: "link", title: "title", url: "http://link", body: "message"});
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('list', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "list", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "list");
-    //             helper.getNode("n3").send({
-    //                 payload: ["a", "b", "c"],
-    //             });
-    //             sinon.assert.calledWith(func, "id", "title");
-    //             func.getCall(0).args[2].should.have.length(3);
-    //
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('list string', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "list", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "list");
-    //             helper.getNode("n3").send({
-    //                 payload: '["a", "b", "c"]',
-    //             });
-    //             sinon.assert.calledWith(func, "id", "title");
-    //             func.getCall(0).args[2].should.have.length(3);
-    //
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('address', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "address", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "address");
-    //             helper.getNode("n3").send({
-    //                 payload: "My Street 4",
-    //             });
-    //             sinon.assert.calledWith(func, "id", "title", "My Street 4");
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('file', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1", pushtype: "file", title: "title"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "file");
-    //             var fn = path.join(__dirname, "data.js")
-    //             helper.getNode("n3").send({
-    //                 payload: fn,
-    //             });
-    //             sinon.assert.calledWith(func, "id", fn, "title");
-    //             done();
-    //         });
-    //     });
-    //
-    //     it.skip("fail tests need updating for newer version of Sinon");
-    //     // it('should fail if file don\'t exist', function(done) {
-    //     //     var flow = [{id:"n1", type:"pushbullet-config"},
-    //     //         {id:"n2", type:"pushbullet", config: "n1", pushtype: "file", title: "title"},
-    //     //         {id:"n3", type:"helper", wires: [["n2"]]}
-    //     //         ];
-    //     //
-    //     //     helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //     //         var func = sinon.spy(currentPB, "file");
-    //     //         var errfn = sinon.spy(helper.getNode("n2"), "error");
-    //     //         helper.getNode("n3").send({
-    //     //             payload: "hello",
-    //     //         });
-    //     //         func.called.should.fail;
-    //     //         errfn.callCount.should.be.above(0);
-    //     //         done();
-    //     //     });
-    //     // });
-    //
-    //     it('raw', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "push");
-    //             helper.getNode("n3").send({
-    //                 pushtype: '_raw_',
-    //                 raw: {type: 'note', title: 'title', body: 'this is the note'}
-    //             });
-    //             sinon.assert.calledWith(func, "id", {type: 'note', title: 'title', body: 'this is the note'});
-    //             done();
-    //         });
-    //     });
-    //
-    //     it('raw update', function(done) {
-    //         var flow = [{id:"n1", type:"pushbullet-config"},
-    //             {id:"n2", type:"pushbullet", config: "n1"},
-    //             {id:"n3", type:"helper", wires: [["n2"]]}
-    //             ];
-    //
-    //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2: {deviceid: "id"}}, function() {
-    //             var func = sinon.spy(currentPB, "updatePush");
-    //             helper.getNode("n3").send({
-    //                 pushtype: '_rawupdate_',
-    //                 raw: {items: [{checked:false, text: 'a'}]},
-    //                 data: {iden: 'id'}
-    //             });
-    //             sinon.assert.calledWith(func, "id", {items: [{checked:false, text: 'a'}]});
-    //             done();
-    //         });
-    //     });
-    // });
-    //
-    // describe('actions', function() {
-    //     it.skip("input tests need updating for newer version of Sinon");
-    //     return;
-    //     // it('delete', function(done) {
-    //     //     var flow = [{id:"n1", type:"pushbullet-config"},
-    //     //         {id:"n2", type:"pushbullet", config: "n1", pushtype: "delete"},
-    //     //         {id:"n3", type:"helper", wires: [["n2"]]}
-    //     //         ];
-    //     //
-    //     //     helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //     //         var func = sinon.spy(currentPB, "deletePush");
-    //     //         helper.getNode("n3").send({
-    //     //             payload: "my note",
-    //     //             data: { iden: "delid"}
-    //     //         });
-    //     //         sinon.assert.calledWith(func, "delid");
-    //     //         done();
-    //     //     });
-    //     // });
-    //     //
-    //     // it('dismiss', function(done) {
-    //     //     var flow = [{id:"n1", type:"pushbullet-config"},
-    //     //         {id:"n2", type:"pushbullet", config: "n1", pushtype: "dismissal"},
-    //     //         {id:"n3", type:"helper", wires: [["n2"]]}
-    //     //         ];
-    //     //
-    //     //     helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //     //         var func = sinon.spy(currentPB, "updatePush");
-    //     //         helper.getNode("n3").send({
-    //     //             payload: "my note",
-    //     //             data: { iden: "delid", dismissed: false }
-    //     //         });
-    //     //         sinon.assert.calledWith(func, "delid");
-    //     //         done();
-    //     //     });
-    //     // });
-    //     //
-    //     // it('update list', function(done) {
-    //     //     var flow = [{id:"n1", type:"pushbullet-config"},
-    //     //         {id:"n2", type:"pushbullet", config: "n1", pushtype: "updatelist"},
-    //     //         {id:"n3", type:"helper", wires: [["n2"]]}
-    //     //         ];
-    //     //
-    //     //     helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    //     //         var func = sinon.spy(currentPB, "updatePush");
-    //     //         helper.getNode("n3").send({
-    //     //             payload: [{}, {}, {}],
-    //     //             data: { iden: "delid", type: "list" }
-    //     //         });
-    //     //         sinon.assert.calledWith(func, "delid");
-    //     //         func.getCall(0).args[1].items.should.have.length(3);
-    //     //         done();
-    //     //     });
-    //     // });
-    // });
-    //
-    // describe('input', function() {
-    //     it.skip("input tests need updating for newer version of Sinon");
-    //     return;
-    //
-    // // describe('input', function() {
-    // //     it('handles stream push', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 done();
-    // //             });
-    // //             currentPB.streamEmitter.emit("message", {type: "push", push: {type: "clip", body: "clipboard"}})
-    // //         });
-    // //     });
-    // //
-    // //     it('handles status', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             //var func = sinon.spy(helper.getNode("n2"), 'status');
-    // //             currentPB.streamEmitter.emit("connect");
-    // //             currentPB.streamEmitter.emit("close");
-    // //             //currentPB.streamEmitter.emit("error");
-    // //             //func.callCount.should.equal(3);
-    // //             done();
-    // //         });
-    // //     });
-    // //
-    // //     it('clipboard', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "clip");
-    // //                 msg.should.have.property("payload", "hello");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             currentPB.streamEmitter.emit("message", {type: "push", push: {type: "clip", body: "hello"}});
-    // //         });
-    // //     });
-    // //
-    // //     it('mirror', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "mirror");
-    // //                 msg.should.have.property("payload", "If you see this on your computer, mirroring is working!\n");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             currentPB.streamEmitter.emit("message", {type: "push", push: data.mirror});
-    // //         });
-    // //     });
-    // //
-    // //     it('dismissal', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "dismissal");
-    // //                 msg.should.have.property("payload", "pjgzwwocCCy");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             currentPB.streamEmitter.emit("message", {type: "push", push: data.dismissal});
-    // //         });
-    // //     });
-    // //
-    // //     it('unknown type', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             var err = sinon.spy(helper.getNode("n1"), "error");
-    // //             currentPB.streamEmitter.emit("message", {type: "push", push: {type: "push", push: {type: "unknown", data: "test"}}});
-    // //             err.called.should.be.ok;
-    // //             done();
-    // //         });
-    // //     });
-    // // });
-    //
-    // // describe('tickle', function() {
-    // //     it('note', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "note");
-    // //                 msg.should.have.property("payload", "body");
-    // //                 msg.should.have.property("topic", "title");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             func.yields(false, getPushReply('note'));
-    // //         });
-    // //     });
-    // //
-    // //     it('link', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "link");
-    // //                 msg.should.have.property("payload", "url");
-    // //                 msg.should.have.property("topic", "title");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             func.yields(false, getPushReply('link'));
-    // //         });
-    // //     });
-    // //
-    // //     it('address', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "address");
-    // //                 msg.should.have.property("payload", "address");
-    // //                 msg.should.have.property("topic", "title");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             func.yields(false, getPushReply('address'));
-    // //         });
-    // //     });
-    // //
-    // //     it('file', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "file");
-    // //                 msg.should.have.property("payload", "fileurl");
-    // //                 msg.should.have.property("topic", "filename");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             func.yields(false, getPushReply('file'));
-    // //         });
-    // //     });
-    // //
-    // //     it('list', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "list");
-    // //                 msg.should.have.property("topic", "title");
-    // //                 msg.should.have.property("payload").with.length(3);
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             func.yields(false, getPushReply('list'));
-    // //         });
-    // //     });
-    // //
-    // //     it('delete', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "delete");
-    // //                 msg.should.have.property("payload", "pjgzwwocCCy");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             func.yields(false, getPushReply('delete'));
-    // //         });
-    // //     });
-    // //
-    // //     it('dismissed', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}}, function() {
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 msg.should.have.property("pushtype", "dismissal");
-    // //                 msg.should.have.property("payload", "xXxXxXxXxXxsjArqXRsaZM");
-    // //                 msg.should.have.property("data");
-    // //                 done();
-    // //             });
-    // //             var func = sinon.stub(currentPB, "history");
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             var rep = getPushReply('note');
-    // //             rep.pushes[0].dismissed = true;
-    // //             func.yields(false, rep);
-    // //         });
-    // //     });
-    // //
-    // //     it('filter', function(done) {
-    // //         var flow = [{id:"n1", type:"pushbullet-config"},
-    // //             {id:"n2", type:"pushbullet in", config: "n1", wires: [["n3"]]},
-    // //             {id:"n3", type:"helper"}];
-    // //
-    // //         helper.load(pushbulletNode, flow, {n1:{apikey:"invalid"}, n2:{filters:['a', 'b']}}, function() {
-    // //             var counter = sinon.spy();
-    // //             helper.getNode("n3").on("input", function(msg) {
-    // //                 counter();
-    // //             });
-    // //
-    // //             var func = sinon.stub(currentPB, "history");
-    // //
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             var msg0 = getPushReply('link'); msg0.pushes[0].source_device_iden = 'a';
-    // //             func.onCall(0).yields(false, msg0);
-    // //
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             var msg1 = getPushReply('link'); msg1.pushes[0].source_device_iden = 'b';
-    // //             func.onCall(1).yields(false, msg1);
-    // //
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             var msg2 = getPushReply('link'); msg2.pushes[0].source_device_iden = 'c';
-    // //             func.onCall(2).yields(false, msg2);
-    // //
-    // //             currentPB.streamEmitter.emit("message", {type: "tickle", subtype: "push"});
-    // //             var msg3 = getPushReply('link');
-    // //             delete msg3.pushes[0].source_device_iden;
-    // //             delete msg3.pushes[0].target_device_iden;
-    // //             func.onCall(3).yields(false, msg3);
-    // //
-    // //             setTimeout(function() {
-    // //                 counter.callCount.should.equal(3);
-    // //                 done();
-    // //             }, 100);
-    // //         });
-    // //     });
-    // });
+helper.init(require.resolve("node-red"));
 
+describe('pushbullet node', function() {
+    beforeEach(function(done) {
+        currentPB = new pushbulletStub();
+        // every API call is a spy, so tests can check what was sent
+        ["note", "file", "list", "address", "push", "deletePush", "updatePush"].forEach(name => sinon.spy(currentPB, name));
+        sinon.spy(currentPB.streamObj, "close");
+        sinon.spy(currentPB.streamObj, "connect");
+        helper.startServer(done);
+    });
+
+    afterEach(async function() {
+        await helper.unload();
+        await new Promise(resolve => helper.stopServer(resolve));
+        sinon.restore();
+    });
+
+    const settle = () => new Promise(resolve => setTimeout(resolve, 20));
+    const config = {id:"n1", type:"pushbullet-config"};
+    const apikey = {apikey:"invalid"};
+
+    async function loadOut(props, credentials) {
+        await helper.load(pushbulletNode, [config, Object.assign({id:"n2", type:"pushbullet", config:"n1"}, props)],
+            {n1:apikey, n2:credentials || {deviceid:"id"}});
+        const node = helper.getNode("n2");
+        return {
+            node: node,
+            send: async msg => { node.receive(msg); await settle(); }
+        };
+    }
+
+    async function loadIn(credentials) {
+        await helper.load(pushbulletNode, [config,
+            {id:"n2", type:"pushbullet in", config:"n1", wires:[["n3"]]},
+            {id:"n3", type:"helper"}], {n1:apikey, n2:credentials || {}});
+        const received = [];
+        helper.getNode("n3").on("input", msg => received.push(msg));
+        return {
+            node: helper.getNode("n2"),
+            received: received,
+            emit: async (event, arg) => { currentPB.streamEmitter.emit(event, arg); await settle(); }
+        };
+    }
+
+    describe('loading and settings', function() {
+        it('loads and passes the API key to the library', async function() {
+            await loadOut();
+            currentPB.apikey.should.equal("invalid");
+        });
+
+        it('gets user info', async function() {
+            await loadOut();
+            const me = await helper.getNode("n1").me;
+            me.should.have.property("email", "john.doe@noma.il");
+        });
+
+        it('reports a failure to get user info, and does not push', async function() {
+            currentPB.me = cb => cb(new Error("no user"));
+            const {node, send} = await loadOut({}, {});
+            await send({payload:"my note"});
+            node.error.calledWith("Unable to push").should.be.true();
+            currentPB.note.called.should.be.false();
+        });
+
+        it('lists active devices', async function() {
+            currentPB.devices = cb => cb(null, Object.assign(getReply(), {devices:data.devices}));
+            await loadOut();
+            const res = await helper.request().get("/pushbullet/n1/devices").expect(200);
+            JSON.parse(res.text).should.have.length(2);
+        });
+
+        it('gets the last modified time', async function() {
+            currentPB.history = (opts, cb) => cb(null, getPushReply('modified'));
+            await loadOut();
+            (await helper.getNode("n1").last).should.equal(1234);
+        });
+
+        it('uses 0 when there is no history', async function() {
+            currentPB.history = (opts, cb) => cb(null, getReply());
+            await loadOut();
+            (await helper.getNode("n1").last).should.equal(0);
+        });
+    });
+
+    describe('backward compatibility', function() {
+        it('loads a node with a push key and no config node', async function() {
+            await helper.load(pushbulletNode, [{id:"n1", type:"pushbullet", chan:"", title:"topic"}],
+                {n1:{pushkey:"key", deviceid:"dev"}});
+            const node = helper.getNode("n1");
+            node.receive({payload:"my note"});
+            await settle();
+            node.error.calledWith("Pushbullet credentials not set/found.").should.be.true();
+        });
+    });
+
+    describe('defaults and msg overrides', function() {
+        it('pushes a note to the user by default', async function() {
+            const {send} = await loadOut({}, {});
+            await send({payload:"my note"});
+            sinon.assert.calledWith(currentPB.note, "john.doe@noma.il", "Node-RED", "my note");
+        });
+
+        it('uses the node settings', async function() {
+            const {send} = await loadOut({pushtype:"note", title:"title"});
+            await send({payload:"my note", topic:"ignored"});
+            sinon.assert.calledWith(currentPB.note, "id", "title", "my note");
+        });
+
+        it('uses a channel from the node', async function() {
+            const {send} = await loadOut({title:"title", chan:"mychannel"});
+            await send({payload:"my note", channel:"ignored"});
+            sinon.assert.calledWith(currentPB.note, {channel_tag:"mychannel"}, "title", "my note");
+        });
+
+        it('uses a channel from msg', async function() {
+            const {send} = await loadOut({title:"title"});
+            await send({payload:"my note", channel:"mychannel"});
+            sinon.assert.calledWith(currentPB.note, {channel_tag:"mychannel"}, "title", "my note");
+        });
+
+        it('prefers the node settings over msg', async function() {
+            const {send} = await loadOut({pushtype:"link", title:"title"});
+            await send({deviceid:"over1", topic:"over2", pushtype:"note", payload:"payload"});
+            sinon.assert.calledWith(currentPB.push, "id", {type:"link", body:undefined, title:"title", url:"payload"});
+        });
+
+        it('takes everything from msg when the node allows it', async function() {
+            const {send} = await loadOut({pushtype:"", title:""}, {deviceid:"_msg_"});
+            await send({deviceid:"over1", topic:"over2", payload:"over3", pushtype:"link"});
+            sinon.assert.calledWith(currentPB.push, "over1", {type:"link", body:undefined, title:"over2", url:"over3"});
+        });
+    });
+
+    describe('output', function() {
+        it('link', async function() {
+            const {send} = await loadOut({pushtype:"link", title:"title"});
+            await send({payload:"http://link", message:"message"});
+            sinon.assert.calledWith(currentPB.push, "id", {type:"link", title:"title", url:"http://link", body:"message"});
+        });
+
+        [["an array", ["a", "b", "c"]], ["a JSON string", '["a","b","c"]']].forEach(function([name, payload]) {
+            it('list from ' + name, async function() {
+                const {send} = await loadOut({pushtype:"list", title:"title"});
+                await send({payload:payload});
+                sinon.assert.calledWith(currentPB.list, "id", "title", ["a", "b", "c"]);
+            });
+        });
+
+        it('address', async function() {
+            const {send} = await loadOut({pushtype:"address", title:"title"});
+            await send({payload:"My Street 4"});
+            sinon.assert.calledWith(currentPB.address, "id", "title", "My Street 4");
+        });
+
+        it('file', async function() {
+            const {send} = await loadOut({pushtype:"file", title:"title"});
+            const file = path.join(__dirname, "data.js");
+            await send({payload:file});
+            sinon.assert.calledWith(currentPB.file, "id", file, "title");
+        });
+
+        it('reports a file that does not exist', async function() {
+            const {node, send} = await loadOut({pushtype:"file"});
+            await send({payload:path.join(__dirname, "missing")});
+            currentPB.file.called.should.be.false();
+            node.error.calledWith("File does not exist!").should.be.true();
+        });
+
+        it('raw', async function() {
+            const {send} = await loadOut();
+            const raw = {type:'note', title:'title', body:'this is the note'};
+            await send({pushtype:'_raw_', raw:raw});
+            sinon.assert.calledWith(currentPB.push, "id", raw);
+        });
+
+        it('raw update', async function() {
+            const {send} = await loadOut();
+            const raw = {items:[{checked:false, text:'a'}]};
+            await send({pushtype:'_rawupdate_', raw:raw, data:{iden:'id'}});
+            sinon.assert.calledWith(currentPB.updatePush, "id", raw);
+        });
+
+        it('reports an API error', async function() {
+            currentPB.note = (device, title, body, cb) => cb(new Error("refused"));
+            const {node, send} = await loadOut();
+            await send({payload:"my note"});
+            node.error.calledWith("Unable to push note").should.be.true();
+        });
+    });
+
+    describe('actions', function() {
+        it('delete', async function() {
+            const {send} = await loadOut({pushtype:"delete"}, {});
+            await send({data:{iden:"delid"}});
+            sinon.assert.calledWith(currentPB.deletePush, "delid");
+        });
+
+        it('dismiss', async function() {
+            const {send} = await loadOut({pushtype:"dismissal"}, {});
+            await send({data:{iden:"delid"}});
+            sinon.assert.calledWith(currentPB.updatePush, "delid", {dismissed:true});
+        });
+
+        it('update list', async function() {
+            const {send} = await loadOut({pushtype:"updatelist"}, {});
+            await send({payload:[{}, {}, {}], data:{iden:"delid", type:"list"}});
+            sinon.assert.calledWith(currentPB.updatePush, "delid", {items:[{}, {}, {}]});
+        });
+    });
+
+    describe('input stream', function() {
+        it('sends a pushed clipboard message', async function() {
+            const {emit, received} = await loadIn();
+            await emit("message", {type:"push", push:{type:"clip", body:"hello"}});
+            received[0].should.have.property("pushtype", "clip");
+            received[0].should.have.property("payload", "hello");
+        });
+
+        it('sends mirrored notifications and dismissals', async function() {
+            const {emit, received} = await loadIn();
+            await emit("message", {type:"push", push:data.mirror});
+            await emit("message", {type:"push", push:data.dismissal});
+            received.map(m => m.pushtype).should.deepEqual(["mirror", "dismissal"]);
+            received[1].should.have.property("payload", "pjgzwwocCCy");
+        });
+
+        it('reports an unknown push type', async function() {
+            const {emit, received} = await loadIn();
+            await emit("message", {type:"push", push:{type:"unknown"}});
+            helper.getNode("n1").error.calledWithMatch("unknown push type").should.be.true();
+            received.should.have.length(0);
+        });
+
+        it('shows the stream status', async function() {
+            const {node, emit} = await loadIn();
+            await emit("connect");
+            node.status.calledWithMatch({text:"connected"}).should.be.true();
+            await emit("close");
+            node.status.calledWithMatch({text:"disconnected"}).should.be.true();
+            await emit("error", new Error("broken"));
+            node.status.calledWithMatch({text:"error, see log"}).should.be.true();
+        });
+
+        it('closes the stream when unloaded', async function() {
+            await loadIn();
+            await helper.unload();
+            currentPB.streamObj.close.calledOnce.should.be.true();
+        });
+    });
+
+    describe('tickle', function() {
+        async function tickle(reply, credentials) {
+            const input = await loadIn(credentials);
+            currentPB.history = (opts, cb) => cb(null, reply);
+            await input.emit("message", {type:"tickle", subtype:"push"});
+            return input.received;
+        }
+
+        [["note", "note", "title", "body"], ["link", "link", "title", "url"],
+            ["address", "address", "title", "address"], ["file", "file", "filename", "fileurl"]
+        ].forEach(function([name, pushtype, topic, payload]) {
+            it(name, async function() {
+                const [msg] = await tickle(getPushReply(name));
+                msg.should.have.properties({pushtype:pushtype, topic:topic, payload:payload});
+            });
+        });
+
+        it('list', async function() {
+            const [msg] = await tickle(getPushReply('list'));
+            msg.should.have.properties({pushtype:"list", topic:"title"});
+            msg.payload.should.have.length(3);
+        });
+
+        it('delete', async function() {
+            const [msg] = await tickle(getPushReply('delete'));
+            msg.should.have.properties({pushtype:"delete", payload:"pjgzwwocCCy"});
+        });
+
+        it('dismissed', async function() {
+            const reply = getPushReply('note');
+            reply.pushes[0].dismissed = true;
+            const [msg] = await tickle(reply);
+            msg.should.have.property("pushtype", "dismissal");
+        });
+
+        it('only sends pushes that match the device filter', async function() {
+            const reply = getReply();
+            reply.pushes = ["a", "b", "c", undefined].map(source =>
+                Object.assign({}, data.link, {source_device_iden:source, target_device_iden:undefined}));
+            const received = await tickle(reply, {filters:["a", "b"]});
+            received.map(m => m.data.source_device_iden).should.deepEqual(["a", "b", undefined]);
+        });
+    });
 });
