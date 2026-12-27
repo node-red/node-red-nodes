@@ -1,5 +1,5 @@
-node-red-node-prowl
-===================
+node-red-node-notify
+====================
 
 A <a href="http://nodered.org" target="_new">Node-RED</a> node to send local popup notifications.
 
