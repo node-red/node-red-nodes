@@ -9,13 +9,13 @@ describe("FeedParseNode", () => {
     });
 
     afterEach(async function () {
-        helper.unload();
+        await helper.unload();
         helper.stopServer();
     });
 
     it("should be loaded",  async function () {
         const flow = [{id:"n1", type:"feedparse", interval: 15, url: "test", name: "feedparse" }];
-        helper.load(feedParserNode, flow, () => {
+        await helper.load(feedParserNode, flow, () => {
             const n1 = helper.getNode("n1");
             n1.should.have.property("name", "feedparse");
             //done();
