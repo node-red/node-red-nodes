@@ -43,16 +43,16 @@ module.exports = function(RED) {
                             sensorTag.discoverServicesAndCharacteristics(function() {
                                 sensorTag.enableIrTemperature(function() {});
                                 sensorTag.on('irTemperatureChange',
-                                function(objectTemperature, ambientTemperature) {
-                                    var msg = {
-                                        'topic': node.topic + '/temperature',
-                                        'payload': {
-                                            'object': +objectTemperature.toFixed(1),
-                                            'ambient': +ambientTemperature.toFixed(1)
+                                    function(objectTemperature, ambientTemperature) {
+                                        var msg = {
+                                            'topic': node.topic + '/temperature',
+                                            'payload': {
+                                                'object': +objectTemperature.toFixed(1),
+                                                'ambient': +ambientTemperature.toFixed(1)
+                                            }
                                         }
-                                    }
-                                    node.send(msg);
-                                });
+                                        node.send(msg);
+                                    });
                                 sensorTag.enableBarometricPressure(function() {});
                                 sensorTag.on('barometricPressureChange', function(pressure) {
                                     var msg = {'topic': node.topic + '/pressure'};

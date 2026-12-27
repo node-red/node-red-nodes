@@ -152,7 +152,7 @@ module.exports = function(RED) {
                     }
                 });
 
-                sub_request.on('error', function(){
+                sub_request.on('error', function() {
                     // devie probably offline
                     // try again after a minute
                     setTimeout( function() {
@@ -229,7 +229,7 @@ module.exports = function(RED) {
             node.status({fill: 'green',shape: 'dot',text: 'found'});
         }
 
-        node.on('input', function(msg, send, done){
+        node.on('input', function(msg, send, done) {
             var dev = wemo.get(node.dev);
 
             send = send || function() { node.send.apply(node,arguments) }
@@ -334,7 +334,7 @@ module.exports = function(RED) {
                     payload: notification
                 };
 
-                switch (notification.type){
+                switch (notification.type) {
                     case 'light':
                     case 'group': {
                         if (dd.id === notification.id) {
@@ -435,72 +435,72 @@ module.exports = function(RED) {
             if (dev.type === 'light' || dev.type === 'group') {
                 //console.log("light");
                 wemo.getLightStatus(dev)
-                .then(function(status) {
+                    .then(function(status) {
                     // if (status.available) {
-                    var caps = status.capabilities.split(',');
-                    var vals = status.state.split(',');
-                    for (var i=0; i<caps.length; i++) {
-                        if (wemo.capabilityMap.hasOwnProperty(caps[i])) {
-                            if (vals[i] !== '' && vals[i].indexOf(':') == -1) {
-                                status[wemo.capabilityMap[caps[i]]] = parseInt(vals[i]);
-                            } else {
-                                status[wemo.capabilityMap[caps[i]]] = parseInt(vals[i].substring(0,vals[i].indexOf(':')));
+                        var caps = status.capabilities.split(',');
+                        var vals = status.state.split(',');
+                        for (var i=0; i<caps.length; i++) {
+                            if (wemo.capabilityMap.hasOwnProperty(caps[i])) {
+                                if (vals[i] !== '' && vals[i].indexOf(':') == -1) {
+                                    status[wemo.capabilityMap[caps[i]]] = parseInt(vals[i]);
+                                } else {
+                                    status[wemo.capabilityMap[caps[i]]] = parseInt(vals[i].substring(0,vals[i].indexOf(':')));
+                                }
                             }
                         }
-                    }
-                    delete status.capabilities;
-                    // }
-                    msg.payload = status;
-                    send(msg);
-                    if (done) {
-                        done()
-                    }
-                }).catch(function(err){
-                    if (done) {
-                        done(err)
-                    } else {
-                        node.error(err,msg)
-                    }
-                });
+                        delete status.capabilities;
+                        // }
+                        msg.payload = status;
+                        send(msg);
+                        if (done) {
+                            done()
+                        }
+                    }).catch(function(err) {
+                        if (done) {
+                            done(err)
+                        } else {
+                            node.error(err,msg)
+                        }
+                    });
             } else if (dev.type === 'socket_insight') {
                 console.log("socket_insight");
                 // insight socket: ask both current switch status AND power measurements
                 wemo.getInsightParams(dev)
-                .then(function(insightParameters) {
-                    msg.payload = insightParameters;
-                    // 'state' should be a number for backwards compatibility
-                    msg.payload.state = parseInt(msg.payload.state);
-                    send(msg);
-                    if (done) {
-                        done()
-                    }
-                }).catch(function(err){
-                    if (done) {
-                        done(err)
-                    } else {
-                        node.error(err,msg)
-                    }
-                });            
+                    .then(function(insightParameters) {
+                        msg.payload = insightParameters;
+                        // 'state' should be a number for backwards compatibility
+                        msg.payload.state = parseInt(msg.payload.state);
+                        send(msg);
+                        if (done) {
+                            done()
+                        }
+                    }).catch(function(err) {
+                        if (done) {
+                            done(err)
+                        } else {
+                            node.error(err,msg)
+                        }
+                    });
             } else {
                 //console.log("socket");
                 // classic socket: no power measurement, so only request current switch status
                 wemo.getSocketStatus(dev)
-                .then(function(status) {
-                    msg.payload = {
-                        state: status
-                    };
-                    send(msg);
-                    if (done) {
-                        done()
-                    }
-                })
-                .catch(function(err){
-                    if (done) {
-                        done(err)
-                    } else {
-                        node.error(err,msg)
-                    }
-                });
+                    .then(function(status) {
+                        msg.payload = {
+                            state: status
+                        };
+                        send(msg);
+                        if (done) {
+                            done()
+                        }
+                    })
+                    .catch(function(err) {
+                        if (done) {
+                            done(err)
+                        } else {
+                            node.error(err,msg)
+                        }
+                    });
             }
         });
 
@@ -523,13 +523,13 @@ module.exports = function(RED) {
         };
         //console.log("Incoming Event %s", req.body.toString());
         wemo.parseEvent(req.body.toString())
-        .then(function(evt) {
-            evt.sid = notification.sid;
-            wemo.emit('event',evt);
-        })
-        .catch(err => {
-            console.log(err)
-        });
+            .then(function(evt) {
+                evt.sid = notification.sid;
+                wemo.emit('event',evt);
+            })
+            .catch(err => {
+                console.log(err)
+            });
         res.send('');
     });
 };

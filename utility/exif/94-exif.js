@@ -96,7 +96,7 @@ module.exports = function(RED) {
                         for (const p in msg.exif) {
                             if (msg.exif.hasOwnProperty(p)) {
                                 msg.exif[p] = msg.exif[p].description
-                                if (!isNaN(Number(msg.exif[p])))  {
+                                if (!isNaN(Number(msg.exif[p]))) {
                                     msg.exif[p] = Number(msg.exif[p])
                                 }
                             }

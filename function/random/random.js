@@ -56,7 +56,7 @@ module.exports = function(RED) {
                 // done to insure the rounding doesn't round up if using something like 4.7
                 // which would end up with 5
                 if ( (node.inte == "true") || (node.inte === true) ) {
-                    tmp.low  = Math.ceil(tmp.low);
+                    tmp.low = Math.ceil(tmp.low);
                     tmp.high = Math.floor(tmp.high);
                     // use this to round integers
                     value = Math.round(Math.random() * (tmp.high - tmp.low + 1) + tmp.low - 0.5);
