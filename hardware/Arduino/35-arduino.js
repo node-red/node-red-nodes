@@ -105,47 +105,47 @@ module.exports = function(RED) {
     let moreLogs = RED.settings.verbose || false; // enable this for "debugging"
 
     // "global" constants:  (these are used at Emitters too)
-    const c_fbr         = "  -- FirmataBoard:"; // this is used to print consol-log messages equally.
-    const c_ANALOG      = "ANALOG";
-    const c_INPUT       = "INPUT" ;
-    const c_PULLUP      = "PULLUP"; // also input, with resistor activated
+    const c_fbr = "  -- FirmataBoard:"; // this is used to print consol-log messages equally.
+    const c_ANALOG = "ANALOG";
+    const c_INPUT = "INPUT";
+    const c_PULLUP = "PULLUP"; // also input, with resistor activated
 
-    const c_OUTPUT      = "OUTPUT";
-    const c_PWM         = "PWM"   ;
-    const c_SERVO       = "SERVO" ;
-    const c_SYSEX       = "SYSEX" ;
-    const c_RESET       = "RESET" ;
-    const c_INTER       = "INTERVAL";
+    const c_OUTPUT = "OUTPUT";
+    const c_PWM = "PWM";
+    const c_SERVO = "SERVO";
+    const c_SYSEX = "SYSEX";
+    const c_RESET = "RESET";
+    const c_INTER = "INTERVAL";
 
-    const c_STRING      = "STRING"; // used in both in+out node
+    const c_STRING = "STRING"; // used in both in+out node
 
 
-	const c_invalidPin  = "Invalid pin: ";
+    const c_invalidPin = "Invalid pin: ";
     const c_brdStateChanged = "BrdStatCh"; // used by board-emitter + children's .on() Combined with BoardNode's
-    const c_brdReady        = "brdReady" ; // same as ^c_brdStateCh..
+    const c_brdReady = "brdReady"; // same as ^c_brdStateCh..
 
     // state types of the Firmata Board:
     const BdStates = Object.freeze({                // (freeze = immutable record)
         permanentError: -9,
-        portNotSet    : -4, // no COM-port specified
-        unknownError  : -3,
-        disconnected  : -2,
-        tryReconnect  : -1,
-        start         :  0,
-        connecting    :  1,
-        gettingVersion:  2,
-        OK            :  3 // Ready
+        portNotSet : -4, // no COM-port specified
+        unknownError : -3,
+        disconnected : -2,
+        tryReconnect : -1,
+        start : 0,
+        connecting : 1,
+        gettingVersion: 2,
+        OK : 3 // Ready
     });
 
-    const c_ring    = "ring";
-    const c_dot     = "dot" ;
-    const c_red     = "red"   ;
-    const c_green   = "green" ;
-    const c_yellow  = "yellow";
-    const c_blue    = "blue"  ;
-    const c_grey    = "grey"  ;
+    const c_ring = "ring";
+    const c_dot = "dot";
+    const c_red = "red";
+    const c_green = "green";
+    const c_yellow = "yellow";
+    const c_blue = "blue";
+    const c_grey = "grey";
 
-	// global error handling for uncaught errors:
+    // global error handling for uncaught errors:
     process.on('uncaughtException', (err, origin) => {
         const e = "!!! Unhandled error in: [35-arduino.js] node-red module.   >> " + err + "   >> ORIGIN: [%o]";
         try {
@@ -161,9 +161,9 @@ module.exports = function(RED) {
     // });
 
 
-	function resetBoard(_brdNode){
+    function resetBoard(_brdNode) {
         if ((_brdNode == null) || (_brdNode.board == null)) { return; }
-    //  console.log('pins: %o', nodeIn.board.analogPins);
+        //  console.log('pins: %o', nodeIn.board.analogPins);
         if (moreLogs) { console.info(c_fbr + " Board RESET. Port= " + _brdNode.port ); } // =parent.device
         try {
             _brdNode.board.reset();
@@ -177,41 +177,41 @@ module.exports = function(RED) {
 
     // state types of Input/Output nodes:
     const ndStats = Object.freeze({                // (freeze = immutable record)
-        noBoard       : -3, // no firmata Board specified
-        wrongPin      : -2, // Error
-        pinConflict   : -1, // Error: multiple nodes are set with same pin
-        start         :  0,
-        equalsBoard   :  1, // the node will reflect it's parent-board's status. Like: "no COM port set"
-        OK            :  3
+        noBoard : -3, // no firmata Board specified
+        wrongPin : -2, // Error
+        pinConflict : -1, // Error: multiple nodes are set with same pin
+        start : 0,
+        equalsBoard : 1, // the node will reflect it's parent-board's status. Like: "no COM port set"
+        OK : 3
     });
 
     function updateNodeStatus(_n, new_stat) {
         if (_n.parentNode == null) { new_stat = ndStats.noBoard; }
 
-        if (((_n.parentNode != null) && (_n.parentNode.b_stat !== BdStates.OK)) || (new_stat === ndStats.equalsBoard) )  { // if the main board has some error, it has priority, Except: [noBoard, missingPin pinConflict]
+        if (((_n.parentNode != null) && (_n.parentNode.b_stat !== BdStates.OK)) || (new_stat === ndStats.equalsBoard) ) { // if the main board has some error, it has priority, Except: [noBoard, missingPin pinConflict]
             _n.n_status = ndStats.equalsBoard;
             switch (_n.parentNode.b_stat) {
-                case BdStates.permanentError: _n.status({fill:c_red    , shape:c_ring, text:"Permanent Error: Board"}); break;     // -9
-                case BdStates.portNotSet    : _n.status({fill:c_red    , shape:c_ring, text:"Error: Port not set"}); break;        // -4
-                case BdStates.unknownError  : _n.status({fill:c_red    , shape:c_ring, text:"Unknown Error: Board"}); break;       // -3
-                case BdStates.disconnected  : _n.status({fill:c_red    , shape:c_ring, text:"Disconnected"}); break;
-                case BdStates.tryReconnect  : _n.status({fill:c_red    , shape:c_dot , text:"Reconnecting.."}); break;
-                case BdStates.gettingVersion: _n.status({fill:c_blue   , shape:c_dot , text:"Getting name+version"}); break;
-                case BdStates.connecting    : _n.status({fill:c_grey   , shape:c_dot , text:"node-red:common.status.connecting"}); break;
-                default                     : _n.status({}); break;
+                case BdStates.permanentError: _n.status({fill:c_red , shape:c_ring, text:"Permanent Error: Board"}); break;     // -9
+                case BdStates.portNotSet : _n.status({fill:c_red , shape:c_ring, text:"Error: Port not set"}); break;        // -4
+                case BdStates.unknownError : _n.status({fill:c_red , shape:c_ring, text:"Unknown Error: Board"}); break;       // -3
+                case BdStates.disconnected : _n.status({fill:c_red , shape:c_ring, text:"Disconnected"}); break;
+                case BdStates.tryReconnect : _n.status({fill:c_red , shape:c_dot , text:"Reconnecting.."}); break;
+                case BdStates.gettingVersion: _n.status({fill:c_blue , shape:c_dot , text:"Getting name+version"}); break;
+                case BdStates.connecting : _n.status({fill:c_grey , shape:c_dot , text:"node-red:common.status.connecting"}); break;
+                default : _n.status({}); break;
             }
         }
         else {
             if (_n.n_status === new_stat) { return; }
             _n.n_status = new_stat;
             switch (new_stat) {
-                case ndStats.noBoard       : _n.status({fill:c_red   , shape:c_ring, text:"Error: No board"}); break;      // -3
-                case ndStats.wrongPin      : _n.status({fill:c_red   , shape:c_ring, text:"Error: Pin not set"}); break;   // -2
-                case ndStats.pinConflict   : _n.status({fill:c_red   , shape:c_ring, text:"Error: Pin conflict"}); break;  // -1
-                case ndStats.start         : _n.status({fill:c_grey  , shape:c_ring, text:"...start"}); break;              //  0
-            //  case ndStats.equalsBoard   : = 1
-                case ndStats.OK            : _n.status({fill:c_green , shape:c_ring, text:"OK"}); break;                    // +3
-                default                    : _n.status({}); break;
+                case ndStats.noBoard : _n.status({fill:c_red , shape:c_ring, text:"Error: No board"}); break;      // -3
+                case ndStats.wrongPin : _n.status({fill:c_red , shape:c_ring, text:"Error: Pin not set"}); break;   // -2
+                case ndStats.pinConflict : _n.status({fill:c_red , shape:c_ring, text:"Error: Pin conflict"}); break;  // -1
+                case ndStats.start : _n.status({fill:c_grey , shape:c_ring, text:"...start"}); break;              //  0
+                    //  case ndStats.equalsBoard   : = 1
+                case ndStats.OK : _n.status({fill:c_green , shape:c_ring, text:"OK"}); break;                    // +3
+                default : _n.status({}); break;
             }
         }
     }
@@ -233,7 +233,7 @@ module.exports = function(RED) {
         }
         for (let i = 0; i < _parentNode.myChirdren.length; i++) {
             const _ch = _parentNode.myChirdren[i];
-            if (_ch == null     ) { continue; }
+            if (_ch == null ) { continue; }
             if (_ch === _newNode) { continue; } // itself
 
 
@@ -257,25 +257,25 @@ module.exports = function(RED) {
 
 
 
-/**
+    /**
  *  The Board Definition - this opens (and closes) the connection. "n" contains the setup.
  */
     function ArduinoNode(_setup) {
         RED.nodes.createNode(this, _setup);
-        let brdNode        = this;
-        brdNode.b_stat     = BdStates.start;    // the status of the board
-        brdNode.name       = _setup.name || "";
+        let brdNode = this;
+        brdNode.b_stat = BdStates.start;    // the status of the board
+        brdNode.name = _setup.name || "";
         brdNode.samplingInt= _setup.samplingInt || 250;
         if ((_setup.log2consol || moreLogs) === true) { moreLogs = true; }
-        brdNode.port       = _setup.device || "";    // port path. Like: "COM3" or "/dev/serial/by-id/usb-Arduino_RaspberryPi_Pico_076461E62D414FE3-if00"
-                                                // see also: "n.settings.serialport.path" . Sadly the original HTML is named it "device" :-(
+        brdNode.port = _setup.device || "";    // port path. Like: "COM3" or "/dev/serial/by-id/usb-Arduino_RaspberryPi_Pico_076461E62D414FE3-if00"
+        // see also: "n.settings.serialport.path" . Sadly the original HTML is named it "device" :-(
         brdNode.FirmwareName = "";
-        brdNode.board        = null;    // the actual Firmata-Board
-        brdNode.emitBaseStr  = "" + brdNode.id + "-"; // for generating unique string to emit + subcribe to it.
-        brdNode.myChirdren   = [];
-        brdNode.loop         = null;    // timer
-        brdNode.loopWaitMs   = 0;       // How many millisecond to wait until re-trying. This will grow in time dynimically, up to: 10sec
-        brdNode.closing      = false;   //TODO: used to distinguish between normal close (true) or unwanted disconnection (cable / wifi)
+        brdNode.board = null;    // the actual Firmata-Board
+        brdNode.emitBaseStr = "" + brdNode.id + "-"; // for generating unique string to emit + subcribe to it.
+        brdNode.myChirdren = [];
+        brdNode.loop = null;    // timer
+        brdNode.loopWaitMs = 0;       // How many millisecond to wait until re-trying. This will grow in time dynimically, up to: 10sec
+        brdNode.closing = false;   //TODO: used to distinguish between normal close (true) or unwanted disconnection (cable / wifi)
 
         const startOptions = {
             samplingInterval: brdNode.samplingInt,
@@ -292,7 +292,7 @@ module.exports = function(RED) {
             // Send event to all nodeIn + nodeOut to update visual state
             for (let x = 0; x < brdNode.myChirdren.length; x++) {
                 const _ch = brdNode.myChirdren[x];
-                if (_ch != null)  { _ch.emit(c_brdStateChanged, true); }
+                if (_ch != null) { _ch.emit(c_brdStateChanged, true); }
             }
         }
 
@@ -313,7 +313,7 @@ module.exports = function(RED) {
             // if everything is fine. Startup already happened once, (and no disconnection since than,) so no need to run more times.
             if ((brdNode.b_stat === BdStates.OK) && (brdNode.board != null) && (brdNode.board.isReady) && (_t.isOpen)) {
                 if (moreLogs) { console.info(c_fbr + " is already running fine. No need to start again. Port:" + brdNode.port ); }
-// TODO: send a test: queryPinState(pin, callback)
+                // TODO: send a test: queryPinState(pin, callback)
                 brdNode.b_stat = BdStates.OK;
                 brdNode.loopWaitMs = 0; // reset
                 return;
@@ -419,7 +419,7 @@ module.exports = function(RED) {
             });
 
             brdNode.board.on('close', function(removed, done) {  // Firmata (transport) closing
-// todo :  removed
+                // todo :  removed
                 updateBrdState(BdStates.disconnected);
                 resetBoard(brdNode); // this will try to send a "last minute" signal to the board to: reset.
                 if ( ! brdNode.closing) { brdNode.error(RED._("arduino.status.portclosed")); }
@@ -432,7 +432,7 @@ module.exports = function(RED) {
                 if ( ! brdNode.closing) { startBoardLoopTimer(); } // do not start, if proper closing is happening
             });
         }
-//debugger
+        //debugger
 
 
         // START board initialization the first time
@@ -445,7 +445,7 @@ module.exports = function(RED) {
             if (moreLogs) { brdNode.log(c_fbr + "already present. Loop start skipped. "); }
         }
 
-//            brdNode.removeAllListeners('close');
+        //            brdNode.removeAllListeners('close');
         brdNode.on('close', function(removed, done) {  // the Node itself is getting destoyed     memo: function(done) did not work, TypeError
             brdNode.closing = true;
             if (!removed) { updateBrdState(BdStates.disconnected); } // this will notify clients too
@@ -465,7 +465,7 @@ module.exports = function(RED) {
             if (moreLogs) { brdNode.log(c_fbr + "Trying to close port:" + brdNode.port); }
 
             if (brdNode.board.transport.isOpen) {
-			    //resetBoard(brdNode);
+                //resetBoard(brdNode);
                 try {
                     brdNode.board.transport.close(function(err) {
                         if (moreLogs) { brdNode.log(RED._("arduino.status.portclosed") + (err ? "Err: ":"") , err); }
@@ -474,7 +474,7 @@ module.exports = function(RED) {
                 }
                 catch(e) {
                     if (moreLogs) { brdNode.error("Could not close port: " + brdNode.port + (e ? "Err: ":"") , e); }
-                 }
+                }
             }
             else {
                 if (done !== undefined) { done(); }
@@ -487,23 +487,23 @@ module.exports = function(RED) {
     RED.nodes.registerType("arduino-board", ArduinoNode);
 
 
-/**
+    /**
  * The Input (child) Node
  *
  * pinType: can be ANALOG, DIGITAL ... (Warning! in html it is called "state")
  */
     function DuinoNodeIn(_setupIn) {
         RED.nodes.createNode(this, _setupIn); // n = setupNode
-        let nodeIn          = this;
-        nodeIn.n_status     = ndStats.start;
-        nodeIn.pin          = _setupIn.pin;
-        nodeIn.pinType      = _setupIn.state; // "state" is a wrong naming at the html definition. It is the current "Type" of the Pin. (Like: "ANALOG" or "PWM"...)
-        nodeIn.parentNode   = RED.nodes.getNode(_setupIn.arduino); // n.arduino = The ArduinoNode's ID. It is defined at `package.json`: "node-red": {... "nodes": { "arduino": "35-arduino.js" }
+        let nodeIn = this;
+        nodeIn.n_status = ndStats.start;
+        nodeIn.pin = _setupIn.pin;
+        nodeIn.pinType = _setupIn.state; // "state" is a wrong naming at the html definition. It is the current "Type" of the Pin. (Like: "ANALOG" or "PWM"...)
+        nodeIn.parentNode = RED.nodes.getNode(_setupIn.arduino); // n.arduino = The ArduinoNode's ID. It is defined at `package.json`: "node-red": {... "nodes": { "arduino": "35-arduino.js" }
         let loopIn = null; // timer
 
         // The creation process
         if (typeof nodeIn.parentNode === "object") {
-            nodeIn.frmBoard     = nodeIn.parentNode.board;      // a shorter reference the parent-node's Firmata-Board class
+            nodeIn.frmBoard = nodeIn.parentNode.board;      // a shorter reference the parent-node's Firmata-Board class
             if (nodeIn.frmBoard == null) {
                 updateNodeStatus(nodeIn, ndStats.noBoard);
                 return; // EXIT
@@ -520,29 +520,31 @@ module.exports = function(RED) {
                 if (moreLogs) { console.info(c_fbr + "Node-In created." + (nodeIn.name ? "  Name=["+ nodeIn.name +"]" : "") + "  Pin=" + nodeIn.pin + "  Type=" + nodeIn.pinType); }
                 if (loopIn !== null) {clearTimeout(loopIn); loopIn = null}
                 //nodeIn.frmBoard.setMaxListeners(0); Deleted 2025-03-17. DO NOT USE THIS ! See:  https://stackoverflow.com/a/44143119
-//              nodeIn.frmBoard.setMaxListeners(11); // no need either
+                //              nodeIn.frmBoard.setMaxListeners(11); // no need either
                 nodeIn.oldval = "";
                 updateNodeStatus(nodeIn, ndStats.equalsBoard);
 
                 let doit = function() {
                     if (pinAlreadyUsed(nodeIn.parentNode, nodeIn) === true) { return; } // EXIT;         // pin-conflict check
                     if (moreLogs) { console.info(c_fbr + "Node-In init started." + (nodeIn.name ? "  Name=["+ nodeIn.name +"]" : "") + "  Pin=" + nodeIn.pin + "  Type=" + nodeIn.pinType); }
-					let goodPin = (nodeIn.pin != null) && !isNaN(nodeIn.pin) && (nodeIn.pin >=0) && (nodeIn.pin < nodeIn.frmBoard.pins.length);
-					if (goodPin === true && nodeIn.pinType === c_ANALOG) {
-						goodPin = ( nodeIn.pin in nodeIn.frmBoard.analogPins ); // found analogue pin
+                    let goodPin = (nodeIn.pin != null) && !isNaN(nodeIn.pin) && (nodeIn.pin >=0) && (nodeIn.pin < nodeIn.frmBoard.pins.length);
+                    if (goodPin === true && nodeIn.pinType === c_ANALOG) {
+                        goodPin = ( nodeIn.pin in nodeIn.frmBoard.analogPins ); // found analogue pin
                         if (!goodPin) {
-                            nodeIn.error( c_invalidPin + nodeIn.pin + (nodeIn.frmBoard.analogPins ? ". Only these analogue pin numbers are allowed: [0.." + (nodeIn.frmBoard.analogPins.length-1) + "]/n Reference GPIOs:" + nodeIn.frmBoard.analogPins : "NO analogue pins are allowed with this firmware / board!"));
-//console.log('pins: %o', nodeIn.board.analogPins);     // TESTS
-//const jsonString = JSON.stringify(node.board.pins);
-//console.log( jsonString );
-//node.error( jsonString ); // test
-						}
-					}
+                            nodeIn.error( c_invalidPin + nodeIn.pin + (nodeIn.frmBoard.analogPins ?
+                                ". Only these analogue pin numbers are allowed: [0.." + (nodeIn.frmBoard.analogPins.length-1) + "]/n Reference GPIOs:" + nodeIn.frmBoard.analogPins :
+                                "NO analogue pins are allowed with this firmware / board!"));
+                            //console.log('pins: %o', nodeIn.board.analogPins);     // TESTS
+                            //const jsonString = JSON.stringify(node.board.pins);
+                            //console.log( jsonString );
+                            //node.error( jsonString ); // test
+                        }
+                    }
                     if (goodPin === true) {
                         try {
                             if (nodeIn.pinType === c_ANALOG) { nodeIn.frmBoard.pinMode(nodeIn.pin, 0x02); } else
-                            if (nodeIn.pinType === c_INPUT ) { nodeIn.frmBoard.pinMode(nodeIn.pin, 0x00); } else
-                            if (nodeIn.pinType === c_PULLUP) { nodeIn.frmBoard.pinMode(nodeIn.pin, 0x0B); }
+                                if (nodeIn.pinType === c_INPUT ) { nodeIn.frmBoard.pinMode(nodeIn.pin, 0x00); } else
+                                    if (nodeIn.pinType === c_PULLUP) { nodeIn.frmBoard.pinMode(nodeIn.pin, 0x0B); }
                             updateNodeStatus(nodeIn, ndStats.OK);
                         } catch (setPinError) {
                             updateNodeStatus(nodeIn, ndStats.wrongPin);
@@ -560,35 +562,35 @@ module.exports = function(RED) {
                                 }
                             });
                         } else
-                        if (nodeIn.pinType === c_INPUT) {
-                            nodeIn.frmBoard.digitalRead(nodeIn.pin, function(v) {
-                                if (nodeIn.n_status !== ndStats.OK) { updateNodeStatus(nodeIn, ndStats.OK); }
-                                if (v !== nodeIn.oldval) {
-                                    nodeIn.oldval = v;
-                                    nodeIn.send({payload:v, topic:nodeIn.pin});
-                                }
-                            });
-//                          nodeIn.frmBoard.queryPinState(nodeIn.pin, callback); // TODO ?
-                        } else
-                        if (nodeIn.pinType === c_PULLUP) {
-                            nodeIn.frmBoard.digitalRead(nodeIn.pin, function(v) {
-                                if (nodeIn.n_status !== ndStats.OK) { updateNodeStatus(nodeIn, ndStats.OK); }
-                                if (v !== nodeIn.oldval) {
-                                    nodeIn.oldval = v;
-                                    nodeIn.send({payload:v, topic:nodeIn.pin});
-                                }
-                            });
-//                          nodeIn.frmBoard.queryPinState(nodeIn.pin); // TODO ?
-                        } else
-                        if (nodeIn.pinType == c_STRING) {
-                            nodeIn.frmBoard.on('string', function(v) {
-                                if (nodeIn.n_status !== ndStats.OK) { updateNodeStatus(nodeIn, ndStats.OK); }
-                            //  if (v !== nodeIn.oldval) { //OMG! deleted 2025-03-17
-                            //      nodeIn.oldval = v;
-                                    nodeIn.send({payload:v, topic:"string"});
-                            //  }
-                            });
-                        }
+                            if (nodeIn.pinType === c_INPUT) {
+                                nodeIn.frmBoard.digitalRead(nodeIn.pin, function(v) {
+                                    if (nodeIn.n_status !== ndStats.OK) { updateNodeStatus(nodeIn, ndStats.OK); }
+                                    if (v !== nodeIn.oldval) {
+                                        nodeIn.oldval = v;
+                                        nodeIn.send({payload:v, topic:nodeIn.pin});
+                                    }
+                                });
+                                //                          nodeIn.frmBoard.queryPinState(nodeIn.pin, callback); // TODO ?
+                            } else
+                                if (nodeIn.pinType === c_PULLUP) {
+                                    nodeIn.frmBoard.digitalRead(nodeIn.pin, function(v) {
+                                        if (nodeIn.n_status !== ndStats.OK) { updateNodeStatus(nodeIn, ndStats.OK); }
+                                        if (v !== nodeIn.oldval) {
+                                            nodeIn.oldval = v;
+                                            nodeIn.send({payload:v, topic:nodeIn.pin});
+                                        }
+                                    });
+                                    //                          nodeIn.frmBoard.queryPinState(nodeIn.pin); // TODO ?
+                                } else
+                                    if (nodeIn.pinType == c_STRING) {
+                                        nodeIn.frmBoard.on('string', function(v) {
+                                            if (nodeIn.n_status !== ndStats.OK) { updateNodeStatus(nodeIn, ndStats.OK); }
+                                            //  if (v !== nodeIn.oldval) { //OMG! deleted 2025-03-17
+                                            //      nodeIn.oldval = v;
+                                            nodeIn.send({payload:v, topic:"string"});
+                                            //  }
+                                        });
+                                    }
                     }
                     else {
                         updateNodeStatus(nodeIn, ndStats.wrongPin);
@@ -605,7 +607,7 @@ module.exports = function(RED) {
                         doit();
                     });
                 }
-/*
+                /*
                 if (loopIn === null) {
                     if (moreLogs) console.info(c_fbr + "Timeout set for loop. Name="+ nodeIn.name + "  Pin=" + nodeIn.pin + "  State=" + nodeIn.pinType);
                     loopIn = setTimeout(function() { if (nodeIn.running === false) { startupIn(); } }, 4500);
@@ -623,25 +625,25 @@ module.exports = function(RED) {
         nodeIn.on('close', function(removed, done) { // if remove === true -> it means this Node is getting deleted
             clearTimeout(loopIn);
             if (removed) {removeFromChildren(nodeIn);}
-            else         {updateNodeStatus(nodeIn, ndStats.equalsBoard);}
+            else {updateNodeStatus(nodeIn, ndStats.equalsBoard);}
             if (done !== undefined) { done(); }
         });
     }
     RED.nodes.registerType("arduino in", DuinoNodeIn);
 
 
-/**
+    /**
  * The Output (child) Node
  *
  * pinType: can be ANALOG, DIGITAL ... (Warning! in html "pinType" is called "state")
  */
     function DuinoNodeOut(_setupOut) {
         RED.nodes.createNode(this, _setupOut);
-        let nodeOut         = this;
-        nodeOut.n_status    = ndStats.start;
-        nodeOut.pin         = _setupOut.pin;
-        nodeOut.pinType     = _setupOut.state;  // "state" is a wrong naming at the html definition. It is the current type of the Pin. (Like: "ANALOG" or "PWM"...)
-        nodeOut.parentNode  = RED.nodes.getNode(_setupOut.arduino); // _setupOut.arduino = The board config. It is defined at `package.json`: "node-red": {... "nodes": { "arduino": "35-arduino.js" }
+        let nodeOut = this;
+        nodeOut.n_status = ndStats.start;
+        nodeOut.pin = _setupOut.pin;
+        nodeOut.pinType = _setupOut.state;  // "state" is a wrong naming at the html definition. It is the current type of the Pin. (Like: "ANALOG" or "PWM"...)
+        nodeOut.parentNode = RED.nodes.getNode(_setupOut.arduino); // _setupOut.arduino = The board config. It is defined at `package.json`: "node-red": {... "nodes": { "arduino": "35-arduino.js" }
         let loopOut = null; // timer
 
         // create an event-listener outside the scope of normal inputs, for "override-reset"
@@ -659,16 +661,16 @@ module.exports = function(RED) {
             });
         }
 
-// Test to see, what's inside:
-//console.log("ou- _setupOut.arduino: %o", _setupOut.arduino);
-//console.log("/n ====================================================================================== /n", n.arduino);
-//console.log("ou- serverConfig: %o", nodeOut.boardConfig.board);
-//console.log("/n ====================================================================================== /n", n.arduino);
-//console.log("ou- type of serverConfig: " + typeof nodeOut.boardConfig);
+        // Test to see, what's inside:
+        //console.log("ou- _setupOut.arduino: %o", _setupOut.arduino);
+        //console.log("/n ====================================================================================== /n", n.arduino);
+        //console.log("ou- serverConfig: %o", nodeOut.boardConfig.board);
+        //console.log("/n ====================================================================================== /n", n.arduino);
+        //console.log("ou- type of serverConfig: " + typeof nodeOut.boardConfig);
 
         // The creation process
         if (typeof nodeOut.parentNode === "object") {
-            nodeOut.frmBoard    = nodeOut.parentNode.board;     // a shorter reference directly to Firmata class
+            nodeOut.frmBoard = nodeOut.parentNode.board;     // a shorter reference directly to Firmata class
             if (nodeOut.frmBoard == null) {
                 updateNodeStatus(nodeOut, ndStats.noBoard);
                 return; // EXIT
@@ -695,7 +697,7 @@ module.exports = function(RED) {
 
                     if ((nodeOut.pin != null) && !isNaN(nodeOut.pin) && nodeOut.pin >=0 && nodeOut.pin < nodeOut.frmBoard.pins.length) {
                         if (nodeOut.pinType === c_OUTPUT) { nodeOut.frmBoard.pinMode(nodeOut.pin, 0x01); }
-                        if (nodeOut.pinType === c_PWM   ) { nodeOut.frmBoard.pinMode(nodeOut.pin, 0x03); }
+                        if (nodeOut.pinType === c_PWM ) { nodeOut.frmBoard.pinMode(nodeOut.pin, 0x03); }
                         if (nodeOut.pinType === c_SERVO ) { nodeOut.frmBoard.pinMode(nodeOut.pin, 0x04); }
 
                         updateNodeStatus(nodeOut, ndStats.OK);
@@ -713,53 +715,53 @@ module.exports = function(RED) {
                                     updateNodeStatus(nodeOut, ndStats.equalsBoard);
                                     resetBoard(nodeOut.parentNode);
                                 } else
-                                if (nodeOut.pinType === c_OUTPUT) {
-                                    const str = msg.payload.toString();
-                                    if ((msg.payload === true ) || (str === "1") || (str.toLowerCase() === "on")) {
-                                        nodeOut.frmBoard.digitalWrite(nodeOut.pin, nodeOut.frmBoard.HIGH);
+                                    if (nodeOut.pinType === c_OUTPUT) {
+                                        const str = msg.payload.toString();
+                                        if ((msg.payload === true ) || (str === "1") || (str.toLowerCase() === "on")) {
+                                            nodeOut.frmBoard.digitalWrite(nodeOut.pin, nodeOut.frmBoard.HIGH);
+                                        } else
+                                            if ((msg.payload === false) || (str === "0") || (str.toLowerCase() === "off")) {
+                                                nodeOut.frmBoard.digitalWrite(nodeOut.pin, nodeOut.frmBoard.LOW);
+                                            }
                                     } else
-                                    if ((msg.payload === false) || (str === "0") || (str.toLowerCase() === "off")) {
-                                        nodeOut.frmBoard.digitalWrite(nodeOut.pin, nodeOut.frmBoard.LOW);
-                                    }
-                                } else
-                                if (nodeOut.pinType === c_PWM) {
-                                    msg.payload = parseInt((msg.payload * 1) + 0.5); // round to int
-                                    if ((msg.payload >= 0) && (msg.payload <= 255)) {
-                                        nodeOut.frmBoard.analogWrite(nodeOut.pin, msg.payload);
-                                    } else {
-                                        nodeOut.warn("PWM value must be: 0..255");
-                                    }
-                                } else
-                                if (nodeOut.pinType === c_SERVO) {
-                                    msg.payload = parseInt((msg.payload * 1) + 0.5);
-                                    if ((msg.payload >= 0) && (msg.payload <= 180)) {
-                                        nodeOut.frmBoard.servoWrite(nodeOut.pin, msg.payload);
-                                    } else {
-                                        nodeOut.warn("PWM value must be: 0..180");
-                                    }
-                                } else
-                                if (nodeOut.pinType === c_SYSEX) {
-                                    nodeOut.frmBoard.sysexCommand(msg.payload);
-                                } else
-                                if (nodeOut.pinType === c_STRING) {
-                                    nodeOut.frmBoard.sendString(msg.payload.toString());
-                                } else
-/*                              if (nodeOut.pinType === c_RESET) {
+                                        if (nodeOut.pinType === c_PWM) {
+                                            msg.payload = parseInt((msg.payload * 1) + 0.5); // round to int
+                                            if ((msg.payload >= 0) && (msg.payload <= 255)) {
+                                                nodeOut.frmBoard.analogWrite(nodeOut.pin, msg.payload);
+                                            } else {
+                                                nodeOut.warn("PWM value must be: 0..255");
+                                            }
+                                        } else
+                                            if (nodeOut.pinType === c_SERVO) {
+                                                msg.payload = parseInt((msg.payload * 1) + 0.5);
+                                                if ((msg.payload >= 0) && (msg.payload <= 180)) {
+                                                    nodeOut.frmBoard.servoWrite(nodeOut.pin, msg.payload);
+                                                } else {
+                                                    nodeOut.warn("PWM value must be: 0..180");
+                                                }
+                                            } else
+                                                if (nodeOut.pinType === c_SYSEX) {
+                                                    nodeOut.frmBoard.sysexCommand(msg.payload);
+                                                } else
+                                                    if (nodeOut.pinType === c_STRING) {
+                                                        nodeOut.frmBoard.sendString(msg.payload.toString());
+                                                    } else
+                                                    /*                              if (nodeOut.pinType === c_RESET) {
                                     if ( Boolean(msg.payload) === true) {
                                         updateNodeStatus(nodeOut, ndStats.equalsBoard);
                                         resetBoard(nodeOut.parentNode);
                                     }
                                 } else */
-                                if (nodeOut.pinType === c_INTER) {
-                                    const i = 0 + msg.payload;
-                                    if (i < 10 || i > 65535) {
-                                        nodeOut.warn("Invalid new interval input value (10-65535): ["+ msg.payload +"]");
-                                        return;
-                                    }
-                                    nodeOut.samplingInterval = i;
-                                    nodeOut.frmBoard.setSamplingInterval(i);
-                                    nodeOut.status({fill:c_yellow, shape:c_ring, text:"Interval= " + i});
-                                }
+                                                        if (nodeOut.pinType === c_INTER) {
+                                                            const i = 0 + msg.payload;
+                                                            if (i < 10 || i > 65535) {
+                                                                nodeOut.warn("Invalid new interval input value (10-65535): ["+ msg.payload +"]");
+                                                                return;
+                                                            }
+                                                            nodeOut.samplingInterval = i;
+                                                            nodeOut.frmBoard.setSamplingInterval(i);
+                                                            nodeOut.status({fill:c_yellow, shape:c_ring, text:"Interval= " + i});
+                                                        }
                             }
                             if (done !== undefined) { done(); }
                         });
@@ -777,7 +779,7 @@ module.exports = function(RED) {
                         doit();
                     });
                 }
-/*
+                /*
                 if (loopOut === null) {
                     if (moreLogs) console.info(c_fbr + "Timeout set for loop. Name="+ nodeOut.name +"  Pin=" + nodeOut.pin + "  Type=" + nodeOut.type);
                     loopOut = setTimeout(function() { if (nodeOut.running === false) { startupOut(); } }, 4500);
@@ -795,34 +797,34 @@ module.exports = function(RED) {
         nodeOut.on('close', function(removed, done) { // if remove === true -> it means this Node is getting deleted
             clearTimeout(loopOut);
             if (removed === true) {removeFromChildren(nodeOut);}
-            else                  {updateNodeStatus(nodeOut, ndStats.equalsBoard);}
+            else {updateNodeStatus(nodeOut, ndStats.equalsBoard);}
             if (done !== undefined) { done(); }
         });
     }
     RED.nodes.registerType("arduino out", DuinoNodeOut);
 
-/**
+    /**
  * Listing serial ports (used at Board-configuration, by clicking the SEARCH button on the right side of port editbox)
  *
  */
     RED.httpAdmin.get("/arduinoports", RED.auth.needsPermission("arduino.read"), function(req, res) {
 
-    let _arr = ["-- no ports found --"];
-    async function listSerialPorts() {
-        try {
-            const ports = await SerialPort.list();
-            if ((ports != null) && (Array.isArray(ports)) && ports.length !== 0) {
-                _arr = ports.map(p => p.path);
+        let _arr = ["-- no ports found --"];
+        async function listSerialPorts() {
+            try {
+                const ports = await SerialPort.list();
+                if ((ports != null) && (Array.isArray(ports)) && ports.length !== 0) {
+                    _arr = ports.map(p => p.path);
+                }
+                res.json(_arr);
+            } catch (err) {
+                console.log('Error listing ports: '+ err);
+                _arr.push( err.toString );
+                res.json(_arr);
             }
-            res.json(_arr);
-        } catch (err) {
-            console.log('Error listing ports: '+ err);
-            _arr.push( err.toString );
-            res.json(_arr);
         }
-    }
 
-    listSerialPorts();
+        listSerialPorts();
 
     });
 }

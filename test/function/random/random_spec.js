@@ -16,9 +16,9 @@ describe('random node', function() {
         });
     });
 
-// ============================================================
+    // ============================================================
 
-   it ("Test i1 (integer) - DEFAULT no overrides defaults to 1 and 10", function(done) {
+    it ("Test i1 (integer) - DEFAULT no overrides defaults to 1 and 10", function(done) {
         var flow = [{id:"n1", type:"random", low: "" , high:"" , inte:true, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -38,7 +38,7 @@ describe('random node', function() {
         });
     });
 
-   it ("Test f1 (float)   - DEFAULT no overrides defaults to 1 and 10", function(done) {
+    it ("Test f1 (float)   - DEFAULT no overrides defaults to 1 and 10", function(done) {
         var flow = [{id:"n1", type:"random", low:"" , high:"" , inte:false, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -58,9 +58,9 @@ describe('random node', function() {
         });
     });
 
-// ============================================================
+    // ============================================================
 
-   it ("Test i2 (integer) - FLIP node From = 3 To = -3", function(done) {
+    it ("Test i2 (integer) - FLIP node From = 3 To = -3", function(done) {
         var flow = [{id:"n1", type:"random", low: 3, high: -3, inte:true, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -80,7 +80,7 @@ describe('random node', function() {
         });
     });
 
-   it ("Test f2 (float)   - FLIP node From = 3 To = -3", function(done) {
+    it ("Test f2 (float)   - FLIP node From = 3 To = -3", function(done) {
         var flow = [{id:"n1", type:"random", low: 3, high: -3, inte:false, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -99,9 +99,9 @@ describe('random node', function() {
         });
     });
 
-// ============================================================
+    // ============================================================
 
-   it ("Test i3 (integer) - values in msg From = 2 To = '5', node no entries", function(done) {
+    it ("Test i3 (integer) - values in msg From = 2 To = '5', node no entries", function(done) {
         var flow = [{id:"n1", type:"random", low: "", high: "", inte:true, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -121,7 +121,7 @@ describe('random node', function() {
         });
     });
 
-   it ("Test f3 (float)   - values in msg From = 2 To = '5', node no entries", function(done) {
+    it ("Test f3 (float)   - values in msg From = 2 To = '5', node no entries", function(done) {
         var flow = [{id:"n1", type:"random", low: "", high: "", inte:false, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -141,9 +141,9 @@ describe('random node', function() {
     });
 
 
- // ============================================================
+    // ============================================================
 
-  it ("Test i4 (integer) - value in msg From = 2, node From = 5 To = '' - node overides From = 5 To defaults to 10", function(done) {
+    it ("Test i4 (integer) - value in msg From = 2, node From = 5 To = '' - node overides From = 5 To defaults to 10", function(done) {
         var flow = [{id:"n1", type:"random", low: 5, high:"", inte:true, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -163,7 +163,7 @@ describe('random node', function() {
         });
     });
 
-  it ("Test f4 (float)   - value in msg From = 2, node From = 5 To = '' - node wins 'To' defaults to 10", function(done) {
+    it ("Test f4 (float)   - value in msg From = 2, node From = 5 To = '' - node wins 'To' defaults to 10", function(done) {
         var flow = [{id:"n1", type:"random", low: 5, high:"", inte:false, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -182,9 +182,9 @@ describe('random node', function() {
         });
     });
 
-// ============================================================
+    // ============================================================
 
-  it ("Test i5 (integer) - msg From = '6' To = '9' node no entries", function(done) {
+    it ("Test i5 (integer) - msg From = '6' To = '9' node no entries", function(done) {
         var flow = [{id:"n1", type:"random", low: "", high: "", inte:true, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -244,7 +244,7 @@ describe('random node', function() {
         });
     });
 
-  it ("Test f5 (float)   - msg From = '6' To = '9' node no entries", function(done) {
+    it ("Test f5 (float)   - msg From = '6' To = '9' node no entries", function(done) {
         var flow = [{id:"n1", type:"random", low: "", high: "", inte:false, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -263,9 +263,9 @@ describe('random node', function() {
         });
     });
 
-// ============================================================
+    // ============================================================
 
-  it ("Test i6 (integer) - msg From = 2.4 To = '7.3' node no entries", function(done) {
+    it ("Test i6 (integer) - msg From = 2.4 To = '7.3' node no entries", function(done) {
         var flow = [{id:"n1", type:"random", low: "", high: "", inte:true, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -285,7 +285,7 @@ describe('random node', function() {
         });
     });
 
-  it ("Test f6 (float)   - msg From = 2.4 To = '7.3' node no entries", function(done) {
+    it ("Test f6 (float)   - msg From = 2.4 To = '7.3' node no entries", function(done) {
         var flow = [{id:"n1", type:"random", low: "", high: "", inte:false, wires:[["n2"]] },
             {id:"n2", type:"helper"} ];
         helper.load(testNode, flow, function() {
@@ -304,7 +304,7 @@ describe('random node', function() {
         });
     });
 
-// ============================================================
+    // ============================================================
 
 
 

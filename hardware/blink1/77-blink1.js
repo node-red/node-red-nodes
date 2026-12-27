@@ -100,7 +100,7 @@ module.exports = function(RED) {
                     if (blink1[node.serial||"one"]) {
                         var that = this;
 
-                        var returnRgb = function (r,g,b){
+                        var returnRgb = function (r,g,b) {
                             var rgb = [r,g,b];
                             var payload = rgb.every(el => el === 0) ? "off" : rgb;
                             msg.payload = payload;

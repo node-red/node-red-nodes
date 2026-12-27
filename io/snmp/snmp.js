@@ -63,9 +63,9 @@ module.exports = function (RED) {
         const user = {}
         const options = {};
         const compat = { "v1": "1", "v2": "2c", "v2c": "2c", "v3": "3" };
-        if(compat[node.version]) {
+        if (compat[node.version]) {
             node.version = compat[node.version];
-        } else if(["1","2c","3"].indexOf(node.version) < 0) {
+        } else if (["1","2c","3"].indexOf(node.version) < 0) {
             node.version = "1";
         }
         options.version = node.version;
