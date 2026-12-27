@@ -2,6 +2,7 @@
 // Ported from the old .jshintrc: each rule notes the jshint option or warning it replaces.
 const globals = require("globals");
 const stylistic = require("@stylistic/eslint-plugin");
+const html = require("eslint-plugin-html");
 
 const useStrict = "ExpressionStatement[directive='use strict']";
 
@@ -10,6 +11,7 @@ module.exports = [
         ignores: ["**/node_modules/**", "coverage/**"]
     },
     {
+        name: "node-red-nodes/js",
         files: ["**/*.js"],
         plugins: {
             "@stylistic": stylistic
@@ -113,8 +115,9 @@ module.exports = [
         }
     },
     {
-        // Formatting rules ported from the old .jscsrc (jscs only ran on `grunt style`, never in npm test)
-        files: ["**/*.js"],
+        // Formatting rules ported from the old .jscsrc (jscs only ran on `grunt style`, never in npm test).
+        // Also applied to the editor scripts in the .html files.
+        files: ["**/*.js", "**/*.html"],
         rules: {
             "@stylistic/indent": ["error", 4, { SwitchCase: 1 }],                   // validateIndentation: 4
             "@stylistic/no-tabs": "error",                                         // disallowTabs
@@ -184,3 +187,38 @@ module.exports = [
         }
     }
 ];
+
+// The editor code in the node .html files: the same rules as the .js files, run by
+// eslint-plugin-html on each <script type="text/javascript"> (text/html templates are skipped).
+// It runs in the browser, so browser and jQuery globals plus RED instead of the Node globals.
+const js = module.exports.find((block) => block.name === "node-red-nodes/js");
+module.exports.push({
+    name: "node-red-nodes/html",
+    files: ["**/*.html"],
+    plugins: {
+        ...js.plugins,
+        html
+    },
+    languageOptions: {
+        ecmaVersion: 2020,
+        sourceType: "script",
+        globals: {
+            ...globals.browser,
+            ...globals.jquery,
+            RED: "readonly"
+        }
+    },
+    rules: {
+        ...js.rules,
+        // Not in jshint: every node's editor script runs in the same page, so a top-level var or
+        // function is a page global that any other node can clash with. Wrap it in an IIFE.
+        "no-implicit-globals": "error"
+    }
+});
+module.exports.push({
+    // The sensehat simulator's own browser page, not editor code: its globals stay in that page
+    files: ["hardware/sensehatsim/public/index.html"],
+    rules: {
+        "no-implicit-globals": "off"
+    }
+});

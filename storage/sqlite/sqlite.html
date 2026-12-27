@@ -104,11 +104,11 @@
             });
 
             $("#node-input-sqlquery").change(function() {
-                if ($("#node-input-sqlquery").val() == "msg.topic" || $("#node-input-sqlquery").val() == "batch"){
+                if ($("#node-input-sqlquery").val() == "msg.topic" || $("#node-input-sqlquery").val() == "batch") {
                     $("#node-input-sqllabel").hide();
                     $("#node-input-sql-editor").hide();
                 }
-                else{
+                else {
                     $("#node-input-sqllabel").show();
                     $("#node-input-sql-editor").show();
                     ace.editor.renderer.updateFull();

@@ -78,111 +78,113 @@
 </script>
 
 <script type="text/javascript">
-    function updateView(task) {
-        if (task == "set_color") {
-          $("#delay-details").hide();
-          $("#repeats-details").hide();
-          $("#duration-details").hide();
-          $("#steps-details").hide();
-          $("#repeat-details").hide();
-        } else if (task == "blink") {
-          $("#delay-details").show();
-          $("#repeats-details").show();
-          $("#duration-details").hide();
-          $("#steps-details").hide();
-          $("#repeat-details").show();
-        } else if (task == "morph") {
-          $("#delay-details").hide();
-          $("#repeats-details").hide();
-          $("#duration-details").show();
-          $("#steps-details").show();
-          $("#repeat-details").hide();
-        } else if (task == "pulse") {
-          $("#delay-details").hide();
-          $("#repeats-details").hide();
-          $("#duration-details").show();
-          $("#steps-details").show();
-          $("#repeat-details").show();
+    (function () {
+        function updateView(task) {
+            if (task == "set_color") {
+                $("#delay-details").hide();
+                $("#repeats-details").hide();
+                $("#duration-details").hide();
+                $("#steps-details").hide();
+                $("#repeat-details").hide();
+            } else if (task == "blink") {
+                $("#delay-details").show();
+                $("#repeats-details").show();
+                $("#duration-details").hide();
+                $("#steps-details").hide();
+                $("#repeat-details").show();
+            } else if (task == "morph") {
+                $("#delay-details").hide();
+                $("#repeats-details").hide();
+                $("#duration-details").show();
+                $("#steps-details").show();
+                $("#repeat-details").hide();
+            } else if (task == "pulse") {
+                $("#delay-details").hide();
+                $("#repeats-details").hide();
+                $("#duration-details").show();
+                $("#steps-details").show();
+                $("#repeat-details").show();
+            }
         }
-    }
 
-    RED.nodes.registerType('blinkstick',{
-        category: 'output',
-        color:"GoldenRod",
-        defaults: {             // defines the default editable properties of the node
-            name: {value:""},   //  along with default values.
-            serial: {value:""},
-            mode: {value:"normal", validate:function(v) {return ((v === undefined)||v=="normal"||v=="inverted"||v=="neopixel"); }},
-            task: {value:"set_color", validate:function(v) {return ((v === undefined)||v=="set_color"||v=="blink"||v=="morph"||v=="pulse"); }},
-            delay: {value:"500", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
-            repeats: {value:"1", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
-            duration: {value:"1000", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
-            steps: {value:"50", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
-            repeat: {value:false}
-        },
-        inputs:1,
-        outputs:0,
-        icon: "light.png",
-        align: "right",
-        label: function() {
-            return this.name||"blinkstick";
-        },
-        labelStyle: function() {
-            return this.name?"node_label_italic":"";
-        },
-        oneditprepare: function() {
-          if (!$("#node-input-mode").val()) {
-              $("#node-input-mode").val("normal");
-          }
+        RED.nodes.registerType('blinkstick',{
+            category: 'output',
+            color:"GoldenRod",
+            defaults: {             // defines the default editable properties of the node
+                name: {value:""},   //  along with default values.
+                serial: {value:""},
+                mode: {value:"normal", validate:function(v) {return ((v === undefined)||v=="normal"||v=="inverted"||v=="neopixel"); }},
+                task: {value:"set_color", validate:function(v) {return ((v === undefined)||v=="set_color"||v=="blink"||v=="morph"||v=="pulse"); }},
+                delay: {value:"500", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
+                repeats: {value:"1", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
+                duration: {value:"1000", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
+                steps: {value:"50", validate:function(v) {return ((v === undefined)||(/^\d+$/).test(v)); }},
+                repeat: {value:false}
+            },
+            inputs:1,
+            outputs:0,
+            icon: "light.png",
+            align: "right",
+            label: function() {
+                return this.name||"blinkstick";
+            },
+            labelStyle: function() {
+                return this.name?"node_label_italic":"";
+            },
+            oneditprepare: function() {
+                if (!$("#node-input-mode").val()) {
+                    $("#node-input-mode").val("normal");
+                }
 
-          if (!$("#node-input-task").val()) {
-              $("#node-input-task").val("set_color");
-          }
+                if (!$("#node-input-task").val()) {
+                    $("#node-input-task").val("set_color");
+                }
 
-          if (!$("#node-input-delay").val()) {
-              $("#node-input-delay").val(500);
-          }
+                if (!$("#node-input-delay").val()) {
+                    $("#node-input-delay").val(500);
+                }
 
-          if (!$("#node-input-repeats").val()) {
-              $("#node-input-repeats").val(1);
-          }
+                if (!$("#node-input-repeats").val()) {
+                    $("#node-input-repeats").val(1);
+                }
 
-          if (!$("#node-input-duration").val()) {
-              $("#node-input-duration").val(1000);
-          }
+                if (!$("#node-input-duration").val()) {
+                    $("#node-input-duration").val(1000);
+                }
 
-          if (!$("#node-input-steps").val()) {
-              $("#node-input-steps").val(50);
-          }
+                if (!$("#node-input-steps").val()) {
+                    $("#node-input-steps").val(50);
+                }
 
-          $( "#node-input-repeats" ).spinner({min:1,max:100});
-          $( "#node-input-delay" ).spinner({min:10,max:5000});
-          $( "#node-input-duration" ).spinner({min:10,max:5000});
-          $( "#node-input-steps" ).spinner({min:10,max:255});
+                $( "#node-input-repeats" ).spinner({min:1,max:100});
+                $( "#node-input-delay" ).spinner({min:10,max:5000});
+                $( "#node-input-duration" ).spinner({min:10,max:5000});
+                $( "#node-input-steps" ).spinner({min:10,max:255});
 
-          $("#node-input-task").on("change",function() {
-              updateView(this.value);
-          });
-
-          updateView(this.task);
-
-          $("#node-lookup-serial").click(function() {
-                $("#node-lookup-serial").addClass('disabled');
-                $.getJSON('blinksticklist',function(data) {
-                    $("#node-lookup-serial").removeClass('disabled');
-                    var sticks = [];
-                    $.each(data, function(i, stick){
-                        sticks.push(stick);
-                    });
-                    $("#node-input-serial").autocomplete({
-                        source:sticks,
-                        minLength:0,
-                        close: function( event, ui ) {
-                            $("#node-input-serial").autocomplete( "destroy" );
-                        }
-                    }).autocomplete("search","");
+                $("#node-input-task").on("change",function() {
+                    updateView(this.value);
                 });
-            });
-        }
-    });
+
+                updateView(this.task);
+
+                $("#node-lookup-serial").click(function() {
+                    $("#node-lookup-serial").addClass('disabled');
+                    $.getJSON('blinksticklist',function(data) {
+                        $("#node-lookup-serial").removeClass('disabled');
+                        var sticks = [];
+                        $.each(data, function(i, stick) {
+                            sticks.push(stick);
+                        });
+                        $("#node-input-serial").autocomplete({
+                            source:sticks,
+                            minLength:0,
+                            close: function( event, ui ) {
+                                $("#node-input-serial").autocomplete( "destroy" );
+                            }
+                        }).autocomplete("search","");
+                    });
+                });
+            }
+        });
+    })();
 </script>

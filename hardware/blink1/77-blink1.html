@@ -46,17 +46,17 @@
         oneditprepare: function() {
             $("#node-lookup-serial").click(function() {
                 $.getJSON('blink1list',function(data) {
-                      $("#node-input-serial").autocomplete({
-                          source:data,
-                          minLength:0,
-                          close: function( event, ui ) {
-                              $("#node-input-serial").autocomplete( "destroy" );
-                          }
-                      }).autocomplete("search","");
-                  });
-              });
-          }
-      });
+                    $("#node-input-serial").autocomplete({
+                        source:data,
+                        minLength:0,
+                        close: function( event, ui ) {
+                            $("#node-input-serial").autocomplete( "destroy" );
+                        }
+                    }).autocomplete("search","");
+                });
+            });
+        }
+    });
 </script>
 
 <script type="text/html" data-template-name="blink1 in">
@@ -97,15 +97,15 @@
         oneditprepare: function() {
             $("#node-lookup-serial").click(function() {
                 $.getJSON('blink1list',function(data) {
-                      $("#node-input-serial").autocomplete({
-                          source:data,
-                          minLength:0,
-                          close: function( event, ui ) {
-                              $("#node-input-serial").autocomplete( "destroy" );
-                          }
-                      }).autocomplete("search","");
-                  });
-              });
-          }
-      });
+                    $("#node-input-serial").autocomplete({
+                        source:data,
+                        minLength:0,
+                        close: function( event, ui ) {
+                            $("#node-input-serial").autocomplete( "destroy" );
+                        }
+                    }).autocomplete("search","");
+                });
+            });
+        }
+    });
 </script>

@@ -31,26 +31,27 @@
 </script>
 
 <script type="text/javascript">
+(function () {
 
-var timerParameterValidator = function(node,v){
+    var timerParameterValidator = function(node,v) {
         var mode = getMode(node)
-        if(mode === "triggered"){
+        if (mode === "triggered") {
             return true;
         }
-        if(v == ""){
+        if (v == "") {
             return false;
         }
         return RED.validators.number()(v);
     }
-    var hostParameterValidator = function(node,v){
+    var hostParameterValidator = function(node,v) {
         var mode = getMode(node)
-        if(mode === "triggered"){
+        if (mode === "triggered") {
             return true;
         }
         return v != ""
     }
-    var getMode = function(node){
-        if(node){
+    var getMode = function(node) {
+        if (node) {
             return node.mode
         } else {
             let $mode = $( "#node-input-mode" );
@@ -65,13 +66,13 @@ var timerParameterValidator = function(node,v){
             protocol: {value:"Automatic"},
             mode: {value:"timed"},
             name: {value:""},
-            host: {value:"", validate: function(v){
-                    return hostParameterValidator(this,v) ;
-                }
+            host: {value:"", validate: function(v) {
+                return hostParameterValidator(this,v);
+            }
             },
-            timer: {value:"20", validate: function(v){
-                    return timerParameterValidator(this,v) ;
-                }
+            timer: {value:"20", validate: function(v) {
+                return timerParameterValidator(this,v);
+            }
             },
             inputs: {value:0}
         },
@@ -83,7 +84,7 @@ var timerParameterValidator = function(node,v){
         },
         label: function() {
             let lbl = this.name||this.host||this._("ping.ping");
-            if (lbl.split(',').length > 1){
+            if (lbl.split(',').length > 1) {
                 lbl = this._("ping.ping");
             }
             return lbl;
@@ -97,7 +98,7 @@ var timerParameterValidator = function(node,v){
             let $tip = $("#node-ping-tip");
             $("#node-input-mode").val(node.mode);
             let $mode = $( "#node-input-mode" );
-            function updateControlsVisibility(){
+            function updateControlsVisibility() {
                 node.mode = $mode.val();
                 switch (node.mode) {
                     case "triggered":
@@ -118,4 +119,5 @@ var timerParameterValidator = function(node,v){
             updateControlsVisibility();
         }
     });
+})();
 </script>

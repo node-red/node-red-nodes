@@ -32,9 +32,9 @@
     RED.nodes.registerType('arduino-board',{
         category: 'config',
         defaults: {
-            device     : {value: ""   , required: true },
-            name       : {value: ""   , required: false},
-            samplingInt: {value: 250  , required: false}, // will read analog inputs 4x / sec by default. Can be 19-65500
+            device : {value: "" , required: true },
+            name : {value: "" , required: false},
+            samplingInt: {value: 250 , required: false}, // will read analog inputs 4x / sec by default. Can be 19-65500
             log2consol : {value: false, required: false}
         },
         label: function() {
@@ -60,7 +60,7 @@
                         $("#node-config-lookup-serial-icon").removeClass('spinner').addClass('fa-search');
                         $("#node-config-lookup-serial").removeClass('disabled');
                         // Ensure ports is an array (fallback to empty array)
-                        ports = data || [];
+                        var ports = data || [];
 
                         $("#node-config-input-device").autocomplete({
                             source: ports,
@@ -120,9 +120,9 @@
         defaults: {
             name: {value:""},
             pin: {value:"",validate: function(v) {
-                    var ct = $("#node-input-state").val() || this.state;
-                    return ct === 'STRING' || (v !== '');
-                }},
+                var ct = $("#node-input-state").val() || this.state;
+                return ct === 'STRING' || (v !== '');
+            }},
             state: {value:"INPUT",required:true},
             arduino: {type:"arduino-board"}
         },
@@ -228,9 +228,9 @@
         defaults: {
             name: {value:""},
             pin: {value:"", validate: function(v) {
-                    var ct = $("#node-input-state").val() || this.state;
-                    return ct === 'STRING' || (v !== '');
-                }},
+                var ct = $("#node-input-state").val() || this.state;
+                return ct === 'STRING' || (v !== '');
+            }},
             state: {value:"",required:true},
             arduino: {type:"arduino-board"}
         },

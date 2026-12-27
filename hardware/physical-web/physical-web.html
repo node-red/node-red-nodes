@@ -164,7 +164,7 @@
 
             var checkLength = function(text) {
                 var l = text.length;
-                switch(true) {
+                switch (true) {
                     case /^http:\/\/www./.test(text):
                         l -= 10;
                         break;
@@ -179,7 +179,7 @@
                         break;
                 }
 
-                switch(true) {
+                switch (true) {
                     case /.*\.info\/.*/.test(text):
                         l -= 5;
                         break;
@@ -210,21 +210,21 @@
             $("#node-input-power").spinner({min:-100,max:20});
             $("#url-length").text(checkLength($('#node-input-url').val()));
             $("#node-input-mode").on("change",function() {
-              if ($("#node-input-mode").val() === "uid") {
-                  $("#node-url").hide();
-                  $('#url-length').hide();
-                  $("#node-namespace").show();
-                  $("#node-instance").show();
-              } else {
-                  $("#node-url").show();
-                  $("#url-length").show();
-                  $("#node-input-url").bind('input',function(){
-                    console.log("change " + $(this).val());
-                    $("#url-length").text(checkLength($(this).val()));
-                  });
-                  $("#node-namespace").hide();
-                  $("#node-instance").hide();
-              }
+                if ($("#node-input-mode").val() === "uid") {
+                    $("#node-url").hide();
+                    $('#url-length').hide();
+                    $("#node-namespace").show();
+                    $("#node-instance").show();
+                } else {
+                    $("#node-url").show();
+                    $("#url-length").show();
+                    $("#node-input-url").bind('input',function() {
+                        console.log("change " + $(this).val());
+                        $("#url-length").text(checkLength($(this).val()));
+                    });
+                    $("#node-namespace").hide();
+                    $("#node-instance").hide();
+                }
             });
 
 
