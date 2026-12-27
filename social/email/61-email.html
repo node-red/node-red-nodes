@@ -343,7 +343,7 @@
             token: {value: "oauth2Response.access_token"},
             box: {value:"INBOX"}, // For IMAP, The mailbox to process
             disposition: { value: "Read" }, // For IMAP, the disposition of the read email
-	        criteria: {value: "UNSEEN"},
+            criteria: {value: "UNSEEN"},
             repeat: {value:"300",required:true},
             fetch: {value:"auto"},
             inputs: {value:0}
@@ -398,7 +398,7 @@
                     $('#node-repeatTime').hide();
                     that.inputs = 1;
                 }
-                else  {
+                else {
                     $('#node-repeatTime').show();
                     that.inputs = 0;
                     $("#node-input-authtype").val("BASIC");

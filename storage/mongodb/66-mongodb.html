@@ -62,14 +62,14 @@
             return this.name || this.db + "@" + this.hostname;
         },
         oneditprepare: function() {
-          $("#node-config-input-topology").on("change", function() {
-            var topology = $("#node-config-input-topology option:selected").val();
-            if (topology === "direct") {
-              $(".node-config-input-port").show();
-            } else {
-              $(".node-config-input-port").hide();
-            }
-          });
+            $("#node-config-input-topology").on("change", function() {
+                var topology = $("#node-config-input-topology option:selected").val();
+                if (topology === "direct") {
+                    $(".node-config-input-port").show();
+                } else {
+                    $(".node-config-input-port").hide();
+                }
+            });
         },
     });
 </script>
@@ -131,7 +131,7 @@
         });
 
         $("#node-input-collection").change(function () {
-            if($("#node-input-collection").val() === "") {
+            if ($("#node-input-collection").val() === "") {
                 $("#node-warning").show();
             } else {
                 $("#node-warning").hide();

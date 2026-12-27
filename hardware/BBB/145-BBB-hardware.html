@@ -68,7 +68,7 @@ voltage ten times in rapid succession for each input message and output the mean
         defaults: {                 // defines the editable properties of the node
             pin: { value:"", required:true },
             topic: { value:"" },
-            breakpoints: { value:[{input:0.0, output:0.0, mutable:false},  {input:1.0, output:1.0, mutable:false}] },
+            breakpoints: { value:[{input:0.0, output:0.0, mutable:false}, {input:1.0, output:1.0, mutable:false}] },
             averaging: { value:false, required:true },
             name: { value:"" }
         },
@@ -76,96 +76,96 @@ voltage ten times in rapid succession for each input message and output the mean
         outputs:1,                  // set the number of outputs - 0 to n
         icon: "BBB.png",            // set the icon (held in public/icons)
         label: function() {         // sets the default label contents
-                return this.name || "bbb-analogue-in: " + this.pin;
-            },
+            return this.name || "bbb-analogue-in: " + this.pin;
+        },
         labelStyle: function() {    // sets the class to apply to the label
-                return this.name ? "node_label_italic" : "";
-            },
+            return this.name ? "node_label_italic" : "";
+        },
         oneditprepare: function () {
-                function generateBreakpoint(breakpoint, insert) {
-                    var container = $('<li/>', {style:"margin:0; padding:4px; padding-left 10px;"});
-                    var row = $('<div/>').appendTo(container);
-                    var breakpointField = $('<span/>').appendTo(row);
-                    var inputValueField = $('<input/>',
-                        {disabled:"", class:"node-input-breakpoint-input-value", type:"text", style:"margin-left:5px; margin-right:2px; width:36%;"}).appendTo(breakpointField);
-                    if (breakpoint.mutable) {
-                        inputValueField.removeAttr("disabled");
-                    }
-                    breakpointField.append(" => ");
-                    var outputValueField = $('<input/>',
-                        {class:"node-input-breakpoint-output-value", type:"text", style:"margin-left:0px; width:36%;"}).appendTo(breakpointField);
-                    var finalSpan = $('<span/>', {style:"float:right; margin-top:3px; margin-right:10px;"}).appendTo(row);
-                    var mutableFlag = $('<span/>', {class:"node-input-breakpoint-mutable", style:"display:hide;"}).appendTo(row);
-                    if (breakpoint.mutable) {
-                        mutableFlag.attr("mutable", "true");
-                        var deleteButton = $('<a/>', {href:"#", class:"btn btn-mini", style:"margin-left: 5px;"}).appendTo(finalSpan);
-                        $('<i/>', {class:"icon-remove"}).appendTo(deleteButton);
+            function generateBreakpoint(breakpoint, insert) {
+                var container = $('<li/>', {style:"margin:0; padding:4px; padding-left 10px;"});
+                var row = $('<div/>').appendTo(container);
+                var breakpointField = $('<span/>').appendTo(row);
+                var inputValueField = $('<input/>',
+                    {disabled:"", class:"node-input-breakpoint-input-value", type:"text", style:"margin-left:5px; margin-right:2px; width:36%;"}).appendTo(breakpointField);
+                if (breakpoint.mutable) {
+                    inputValueField.removeAttr("disabled");
+                }
+                breakpointField.append(" => ");
+                var outputValueField = $('<input/>',
+                    {class:"node-input-breakpoint-output-value", type:"text", style:"margin-left:0px; width:36%;"}).appendTo(breakpointField);
+                var finalSpan = $('<span/>', {style:"float:right; margin-top:3px; margin-right:10px;"}).appendTo(row);
+                var mutableFlag = $('<span/>', {class:"node-input-breakpoint-mutable", style:"display:hide;"}).appendTo(row);
+                if (breakpoint.mutable) {
+                    mutableFlag.attr("mutable", "true");
+                    var deleteButton = $('<a/>', {href:"#", class:"btn btn-mini", style:"margin-left: 5px;"}).appendTo(finalSpan);
+                    $('<i/>', {class:"icon-remove"}).appendTo(deleteButton);
 
-                        deleteButton.click(function() {
-                                container.css({"background":"#fee"});
-                                container.fadeOut(300, function() {
-                                        $(this).remove();
-                                    });
-                            });
-                    } else {
-                        mutableFlag.attr("mutable", "false");
-                    }
-                    if (insert === true) {
-                        var last = $("#node-input-breakpoint-container").children().last();
-                        var prev = last.prev();
-                        inputValueField.val((Number(last.find(".node-input-breakpoint-input-value").val()) +
+                    deleteButton.click(function() {
+                        container.css({"background":"#fee"});
+                        container.fadeOut(300, function() {
+                            $(this).remove();
+                        });
+                    });
+                } else {
+                    mutableFlag.attr("mutable", "false");
+                }
+                if (insert === true) {
+                    var last = $("#node-input-breakpoint-container").children().last();
+                    var prev = last.prev();
+                    inputValueField.val((Number(last.find(".node-input-breakpoint-input-value").val()) +
                                                 Number(prev.find(".node-input-breakpoint-input-value").val()))/2);
-                        outputValueField.val((Number(last.find(".node-input-breakpoint-output-value").val()) +
+                    outputValueField.val((Number(last.find(".node-input-breakpoint-output-value").val()) +
                                                 Number(prev.find(".node-input-breakpoint-output-value").val()))/2);
-                        last.before(container);
-                    } else {
-                        inputValueField.val(breakpoint.input);
-                        outputValueField.val(breakpoint.output);
-                        $("#node-input-breakpoint-container").append(container);
-                    }
+                    last.before(container);
+                } else {
+                    inputValueField.val(breakpoint.input);
+                    outputValueField.val(breakpoint.output);
+                    $("#node-input-breakpoint-container").append(container);
                 }
-
-                $("#node-input-add-breakpoint").click(function () {
-                        generateBreakpoint({input:0, output:0, mutable:true}, true);
-                        $("#node-input-breakpoint-container-div").scrollTop($("#node-input-breakpoint-container-div").get(0).scrollHeight);
-                    });
-
-                for (var i = 0; i < this.breakpoints.length; i++) {
-                    var breakpoint = this.breakpoints[i];
-                    generateBreakpoint(breakpoint, false);
-                }
-
-                // Handle resizing the Input Scaling div when the dialog is resized - this isn't quite right!
-                function switchDialogResize(ev, ui) {
-                    $("#node-input-breakpoint-container-div").css("height", (ui.size.height - 299) + "px");
-                }
-
-                $("#dialog").on("dialogresize", switchDialogResize);
-                $("#dialog").one("dialogopen", function (ev) {
-                        var size = $("#dialog").dialog('option', 'sizeCache-switch');
-                        if (size) {
-                            switchDialogResize(null, { size:size });
-                        }
-                    });
-                $("#dialog").one("dialogclose", function(ev, ui) {
-                        $("#dialog").off("dialogresize", switchDialogResize);
-                    });
-            },
-        oneditsave: function() {
-                var breakpoints = $("#node-input-breakpoint-container").children();
-                var node = this;
-                node.breakpoints = [];
-                breakpoints.each(function (i) {
-                        var breakpoint = $(this);
-                        var r = {};
-                        r.input = Number(breakpoint.find(".node-input-breakpoint-input-value").val());
-                        r.output = Number(breakpoint.find(".node-input-breakpoint-output-value").val());
-                        r.mutable = breakpoint.find(".node-input-breakpoint-mutable").attr("mutable") == "true";
-                        node.breakpoints.push(r);
-                    });
-                node.breakpoints = node.breakpoints.sort(function (a, b) { return a.input - b.input; });
             }
-        });
+
+            $("#node-input-add-breakpoint").click(function () {
+                generateBreakpoint({input:0, output:0, mutable:true}, true);
+                $("#node-input-breakpoint-container-div").scrollTop($("#node-input-breakpoint-container-div").get(0).scrollHeight);
+            });
+
+            for (var i = 0; i < this.breakpoints.length; i++) {
+                var breakpoint = this.breakpoints[i];
+                generateBreakpoint(breakpoint, false);
+            }
+
+            // Handle resizing the Input Scaling div when the dialog is resized - this isn't quite right!
+            function switchDialogResize(ev, ui) {
+                $("#node-input-breakpoint-container-div").css("height", (ui.size.height - 299) + "px");
+            }
+
+            $("#dialog").on("dialogresize", switchDialogResize);
+            $("#dialog").one("dialogopen", function (ev) {
+                var size = $("#dialog").dialog('option', 'sizeCache-switch');
+                if (size) {
+                    switchDialogResize(null, { size:size });
+                }
+            });
+            $("#dialog").one("dialogclose", function(ev, ui) {
+                $("#dialog").off("dialogresize", switchDialogResize);
+            });
+        },
+        oneditsave: function() {
+            var breakpoints = $("#node-input-breakpoint-container").children();
+            var node = this;
+            node.breakpoints = [];
+            breakpoints.each(function (i) {
+                var breakpoint = $(this);
+                var r = {};
+                r.input = Number(breakpoint.find(".node-input-breakpoint-input-value").val());
+                r.output = Number(breakpoint.find(".node-input-breakpoint-output-value").val());
+                r.mutable = breakpoint.find(".node-input-breakpoint-mutable").attr("mutable") == "true";
+                node.breakpoints.push(r);
+            });
+            node.breakpoints = node.breakpoints.sort(function (a, b) { return a.input - b.input; });
+        }
+    });
 </script>
 
 <!-- Edit dialog for bbb-discrete-in -->

@@ -115,8 +115,9 @@ module.exports = [
         }
     },
     {
-        // Formatting rules ported from the old .jscsrc (jscs only ran on `grunt style`, never in npm test)
-        files: ["**/*.js"],
+        // Formatting rules ported from the old .jscsrc (jscs only ran on `grunt style`, never in npm test).
+        // Also applied to the editor scripts in the .html files.
+        files: ["**/*.js", "**/*.html"],
         rules: {
             "@stylistic/indent": ["error", 4, { SwitchCase: 1 }],                   // validateIndentation: 4
             "@stylistic/no-tabs": "error",                                         // disallowTabs

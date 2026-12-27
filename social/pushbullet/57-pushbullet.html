@@ -106,10 +106,10 @@
         label: function() {
             var self = this;
             function getName(deviceid) {
-                if(!self.devicename && deviceid && self.config) {
+                if (!self.devicename && deviceid && self.config) {
                     $.getJSON('pushbullet/'+self.config+'/devices', function(data) {
-                        for(var i=0; i<data.length; i++) {
-                            if(data[i].iden === deviceid) {
+                        for (var i=0; i<data.length; i++) {
+                            if (data[i].iden === deviceid) {
                                 self.devicename = data[i].nickname;
                                 self.dirty = true;
                                 RED.view.redraw();
@@ -139,15 +139,15 @@
             var node = this, ddConfig = $('#node-input-config'), ddDevice = $('#node-input-deviceid'), ddPushtype = $('#node-input-pushtype');
 
             function updateDeviceList() {
-                if(!ddConfig.val()) {
+                if (!ddConfig.val()) {
                     ddDevice.children().remove();
                     ddDevice.append('<option value="">All</option>');
                     ddDevice.append('<option value="_msg_">- set from msg.deviceid -</option>');
                     var currentDevice;
-                    if(node.credentials) {
+                    if (node.credentials) {
                         currentDevice = node.credentials.deviceid;
                     }
-                    if(currentDevice && currentDevice !== "_msg_") {
+                    if (currentDevice && currentDevice !== "_msg_") {
                         ddDevice.append('<option value="'+currentDevice+'">'+currentDevice+'</option>');
                         ddDevice.val(currentDevice);
                     }
@@ -155,7 +155,7 @@
                 else {
                     var config = RED.nodes.node(ddConfig.val()),
                         url = 'pushbullet/'+ddConfig.val()+'/devices';
-                    if(config && config.credentials && config.credentials.apikey) {
+                    if (config && config.credentials && config.credentials.apikey) {
                         url += '?apikey='+config.credentials.apikey;
                     }
                     $.getJSON(url, function(data) {
@@ -163,18 +163,18 @@
                         ddDevice.append('<option value="">All</option>');
                         ddDevice.append('<option value="_msg_">- set from msg.deviceid -</option>');
                         var currentDevice, addCurrent = true;
-                        if(node.credentials) {
+                        if (node.credentials) {
                             currentDevice = node.credentials.deviceid;
                         }
-                        for(var i=0; i<data.length; i++) {
+                        for (var i=0; i<data.length; i++) {
                             var dev = data[i];
                             ddDevice.append('<option value="'+dev.iden+'">'+dev.nickname+' ('+dev.kind+')</option>');
-                            if(dev.iden === currentDevice) {
+                            if (dev.iden === currentDevice) {
                                 addCurrent = false;
                             }
                         }
-                        if(currentDevice) {
-                            if(addCurrent && currentDevice !== "_msg_") {
+                        if (currentDevice) {
+                            if (addCurrent && currentDevice !== "_msg_") {
                                 ddDevice.append('<option value="'+currentDevice+'">'+currentDevice+'</option>');
                             }
                             ddDevice.val(currentDevice);
@@ -242,19 +242,19 @@
             function updateDeviceList() {
                 var config = RED.nodes.node(ddConfig.val()),
                     url = 'pushbullet/'+ddConfig.val()+'/devices';
-                if(config && config.credentials && config.credentials.apikey) {
+                if (config && config.credentials && config.credentials.apikey) {
                     url += '?apikey='+config.credentials.apikey;
                 }
                 $.getJSON(url, function(data) {
                     var currentDevices = [], addDevices = [];
-                    if(node.credentials && node.credentials.filters) {
+                    if (node.credentials && node.credentials.filters) {
                         currentDevices = node.credentials.filters;
                         addDevices = node.credentials.filters.splice();
                     }
 
                     var idx;
                     ddDevice.children().remove();
-                    for(var i=0; i<data.length; i++) {
+                    for (var i=0; i<data.length; i++) {
                         var dev = data[i];
                         ddDevice.append('<option value="'+dev.iden+'">'+dev.nickname+' ('+dev.kind+')</option>');
 
@@ -264,7 +264,7 @@
                         }
                     }
 
-                    for(var j=0;j<addDevices.length;j++) {
+                    for (var j=0; j<addDevices.length; j++) {
                         ddDevice.append('<option value="'+addDevices[j]+'">'+addDevices[j]+'</option>');
                     }
                     ddDevice.val(currentDevices);
@@ -272,7 +272,7 @@
             }
 
             ddConfig.change(function() {
-                if(ddConfig.val() && ddConfig.val() !== "_ADD_") {
+                if (ddConfig.val() && ddConfig.val() !== "_ADD_") {
                     updateDeviceList();
                 }
             });

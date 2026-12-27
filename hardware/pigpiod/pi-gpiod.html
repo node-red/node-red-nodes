@@ -192,7 +192,7 @@
             var suf = "";
             if (this.intype === "PUD_UP") { suf = "↑ "}
             if (this.intype === "PUD_DOWN") { suf = "↓ "}
-            return this.name || "PIN: "+suf+bcm2pin[this.pin] ;
+            return this.name || "PIN: "+suf+bcm2pin[this.pin];
         },
         labelStyle: function() {
             return this.name?"node_label_italic":"";
@@ -450,7 +450,7 @@
             else {
                 var suf = "";
                 if (this.set === true) { suf = (this.level === "1") ? "¹ " : "₀ "; }
-                return this.name || "PIN: " + bcm2pin[this.pin] + suf ;
+                return this.name || "PIN: " + bcm2pin[this.pin] + suf;
             }
         },
         labelStyle: function() {

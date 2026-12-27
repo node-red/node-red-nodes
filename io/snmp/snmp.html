@@ -13,9 +13,9 @@
     const node_snmp_common = {
         oneditprepare: function (node) {
             const compat = { "v1": "1", "v2": "2c", "v2c": "2c", "v3": "3" };
-            if(compat[node.version]) {
+            if (compat[node.version]) {
                 node.version = compat[node.version];
-            } else if(["1","2c","3"].indexOf(node.version) < 0) {
+            } else if (["1","2c","3"].indexOf(node.version) < 0) {
                 node.version = "1";
             }
             $("#node-input-version").on("change", function(evt) {
@@ -27,7 +27,7 @@
             $("#node-input-auth").on("change", function(evt) {
                 const isV3 = $("#node-input-version").val() === "3";
                 const auth = $("#node-input-auth").val();
-                if(isV3) {
+                if (isV3) {
                     switch (auth) {
                         case "authNoPriv":
                             $(".form-row-snmpv3-auth").toggleClass("hidden", false);
@@ -45,7 +45,7 @@
                 }
             });
             $("#node-input-version").val(node.version);
-            if(!$("#node-input-auth").val()) {
+            if (!$("#node-input-auth").val()) {
                 $("#node-input-auth").val("noAuthNoPriv");
             }
             $("#node-input-version").trigger("change");
