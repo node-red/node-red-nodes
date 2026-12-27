@@ -40,8 +40,8 @@
         "feedparser": "2.6.1",
         "globals": "17.15.1",
         "imap": "0.8.19",
-        "mailparser": "3.15.14",
-        "markdown-it": "15.2.1",
+        "mailparser": "3.15.15",
+        "markdown-it": "15.2.2",
         "mocha": "12.0.3",
         "msgpack-lite": "0.2.4",
         "multilang-sentiment": "1.2.0",
@@ -49,7 +49,7 @@
         "node-pop3": "0.15.5",
         "node-red": "5.0.12",
         "node-red-node-test-helper": "0.3.6",
-        "nodemailer": "10.6.10",
+        "nodemailer": "11.4.1",
         "proxyquire": "2.1.3",
         "pushbullet": "2.4.0",
         "pushover-notifications": "1.2.3",
@@ -67,9 +67,7 @@
     "overrides": {
         "utf7": {
             "semver": "5.7.2"
-        },
-        "lodash": "4.18.1",
-        "minimatch": "3.1.5"
+        }
     },
     "engines": {
         "node": ">=22.13"
