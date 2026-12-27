@@ -877,127 +877,129 @@
 </script>
 
 <script type="text/javascript">
+    (function () {
 
-    function getSunriseSunsetUsage() {
-        var startTime = parseInt($("#node-input-starttime").val());
-        var endTime = parseInt($("#node-input-endtime").val());
-        return {
-            sunrise: !isNaN(startTime) && startTime >= 5000,
-            sunset: !isNaN(endTime) && endTime >= 5000
+        function getSunriseSunsetUsage() {
+            var startTime = parseInt($("#node-input-starttime").val());
+            var endTime = parseInt($("#node-input-endtime").val());
+            return {
+                sunrise: !isNaN(startTime) && startTime >= 5000,
+                sunset: !isNaN(endTime) && endTime >= 5000
+            }
         }
-    }
 
-    function updaterows() {
-        if (($("#node-input-starttime").val() >= 5000 ) || ($("#node-input-endtime").val() == 5000 ) || ($("#node-input-endtime").val() == 6000 )) {
-            $("#latlonrow").show();
-            $("#offsetrow").show();
-        } else {
-            $("#latlonrow").hide();
-            $("#offsetrow").hide();
+        function updaterows() {
+            if (($("#node-input-starttime").val() >= 5000 ) || ($("#node-input-endtime").val() == 5000 ) || ($("#node-input-endtime").val() == 6000 )) {
+                $("#latlonrow").show();
+                $("#offsetrow").show();
+            } else {
+                $("#latlonrow").hide();
+                $("#offsetrow").hide();
+            }
         }
-    }
 
-    function updateTimezone() {
-        var usage = getSunriseSunsetUsage();
-        if (usage.sunrise && usage.sunset) {
-            $("#node-timeswitch-timezone-row").hide();
-        } else {
-            $("#node-timeswitch-timezone-row").show();
+        function updateTimezone() {
+            var usage = getSunriseSunsetUsage();
+            if (usage.sunrise && usage.sunset) {
+                $("#node-timeswitch-timezone-row").hide();
+            } else {
+                $("#node-timeswitch-timezone-row").show();
+            }
         }
-    }
 
-    function validateLatLon (arg) {
-        var usage = getSunriseSunsetUsage();
-        if (!usage.sunrise && !usage.sunset) {
-            return true;
+        function validateLatLon (arg) {
+            var usage = getSunriseSunsetUsage();
+            if (!usage.sunrise && !usage.sunset) {
+                return true;
+            }
+            return RED.validators.number()(arg);
         }
-        return RED.validators.number()(arg);
-    }
 
-    RED.nodes.registerType('timeswitch',{
-        category: 'time',
-        color:"#6699ff",
-        defaults: {
-            name: {value:""},
-            mytopic: {value:""},
-            lat: {value:"", validate:validateLatLon},
-            lon: {value:"", validate:validateLatLon},
-            starttime: {value:"5000", required: true},
-            endtime: {value:"780", required: true},
-            timezone: {value:Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"},
-            duskoff: {value:"0", required: true},
-            dawnoff: {value:"0", required: true},
-            sun: {value:true},
-            mon: {value:true},
-            tue: {value:true},
-            wed: {value:true},
-            thu: {value:true},
-            fri: {value:true},
-            sat: {value:true},
-            jan: {value:true},
-            feb: {value:true},
-            mar: {value:true},
-            apr: {value:true},
-            may: {value:true},
-            jun: {value:true},
-            jul: {value:true},
-            aug: {value:true},
-            sep: {value:true},
-            oct: {value:true},
-            nov: {value:true},
-            dec: {value:true}
-        },
-        inputs:0,
-        outputs:1,
-        icon: "timer.png",
-        label: function() {
-            return this.name||"timeswitch";
-        },
-        labelStyle: function() {
-            return this.name?"node_label_italic":"";
-        },
-        oneditprepare: function() {
-            if (($("#node-input-lat").val() === "") && ($("#node-input-lon").val() === "")) {
-                if ("geolocation" in navigator) {
-                    navigator.geolocation.getCurrentPosition(function(position) {
-                        $("#node-input-lat").val(Number(position.coords.latitude.toFixed(5)));
-                        $("#node-input-lon").val(Number(position.coords.longitude.toFixed(5)));
+        RED.nodes.registerType('timeswitch',{
+            category: 'time',
+            color:"#6699ff",
+            defaults: {
+                name: {value:""},
+                mytopic: {value:""},
+                lat: {value:"", validate:validateLatLon},
+                lon: {value:"", validate:validateLatLon},
+                starttime: {value:"5000", required: true},
+                endtime: {value:"780", required: true},
+                timezone: {value:Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"},
+                duskoff: {value:"0", required: true},
+                dawnoff: {value:"0", required: true},
+                sun: {value:true},
+                mon: {value:true},
+                tue: {value:true},
+                wed: {value:true},
+                thu: {value:true},
+                fri: {value:true},
+                sat: {value:true},
+                jan: {value:true},
+                feb: {value:true},
+                mar: {value:true},
+                apr: {value:true},
+                may: {value:true},
+                jun: {value:true},
+                jul: {value:true},
+                aug: {value:true},
+                sep: {value:true},
+                oct: {value:true},
+                nov: {value:true},
+                dec: {value:true}
+            },
+            inputs:0,
+            outputs:1,
+            icon: "timer.png",
+            label: function() {
+                return this.name||"timeswitch";
+            },
+            labelStyle: function() {
+                return this.name?"node_label_italic":"";
+            },
+            oneditprepare: function() {
+                if (($("#node-input-lat").val() === "") && ($("#node-input-lon").val() === "")) {
+                    if ("geolocation" in navigator) {
+                        navigator.geolocation.getCurrentPosition(function(position) {
+                            $("#node-input-lat").val(Number(position.coords.latitude.toFixed(5)));
+                            $("#node-input-lon").val(Number(position.coords.longitude.toFixed(5)));
+                        });
+                    }
+                }
+                $("#node-input-starttime").change(function() {
+                    updaterows();
+                    updateTimezone();
+                });
+                $("#node-input-endtime").change(function() {
+                    updaterows();
+                    updateTimezone();
+                });
+                if (!$("#node-input-timezone").val()) {
+                    $("#node-input-timezone").val("UTC")
+                }
+            },
+            button: {
+                onclick: function() {
+                    $.ajax({
+                        url: "timeswitch/"+this.id,
+                        type:"POST",
+                        success: function(resp) {
+                            RED.notify("Successfully injected: ","success");
+                        },
+                        error: function(jqXHR,textStatus,errorThrown) {
+                            if (jqXHR.status === 404) {
+                                RED.notify("<strong>Error</strong>: timeswitch node not deployed","error");
+                            } else if (jqXHR.status === 500) {
+                                RED.notify("<strong>Error</strong>: timeswitch reset failed, see log for details.","error");
+                            } else if (jqXHR.status === 0) {
+                                RED.notify("<strong>Error</strong>: no response from server","error");
+                            } else {
+                                RED.notify("<strong>Error</strong>: unexpected error: ("+jqXHR.status+") "+textStatus,"error");
+                            }
+                        }
                     });
                 }
             }
-            $("#node-input-starttime").change(function() {
-                updaterows();
-                updateTimezone();
-            });
-            $("#node-input-endtime").change(function() {
-                updaterows();
-                updateTimezone();
-            });
-            if (!$("#node-input-timezone").val()) {
-                $("#node-input-timezone").val("UTC")
-            }
-        },
-        button: {
-            onclick: function() {
-                $.ajax({
-                    url: "timeswitch/"+this.id,
-                    type:"POST",
-                    success: function(resp) {
-                        RED.notify("Successfully injected: ","success");
-                    },
-                    error: function(jqXHR,textStatus,errorThrown) {
-                        if (jqXHR.status === 404) {
-                            RED.notify("<strong>Error</strong>: timeswitch node not deployed","error");
-                        } else if (jqXHR.status === 500) {
-                            RED.notify("<strong>Error</strong>: timeswitch reset failed, see log for details.","error");
-                        } else if (jqXHR.status === 0) {
-                            RED.notify("<strong>Error</strong>: no response from server","error");
-                        } else {
-                            RED.notify("<strong>Error</strong>: unexpected error: ("+jqXHR.status+") "+textStatus,"error");
-                        }
-                    }
-                });
-            }
-        }
-    });
+        });
+    })();
 </script>
