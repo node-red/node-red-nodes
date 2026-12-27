@@ -167,55 +167,6 @@
     <div class="form-tips" id="pin-tip"><span data-i18n="[html]pi-gpiod.tip.dual"></span></div>
 </script>
 
-<script type="text/javascript">
-    var bcm2pin = {
-        "2":"3", "3":"5", "4":"7", "14":"8", "15":"10", "17":"11", "18":"12", "27":"13", "22":"15",
-        "23":"16", "24":"18", "10":"19", "9":"21", "25":"22", "11":"23", "8":"24", "7":"26",
-        "5":"29", "6":"31", "12":"32", "13":"33", "19":"35", "16":"36", "26":"37", "20":"38", "21":"40"
-    };
-    RED.nodes.registerType('pi-gpiod in',{
-        category: 'Raspberry Pi',
-        color:"#c6dbef",
-        defaults: {
-            name: { value:"" },
-            host: { value:"localhost" },
-            port: { value:8888 },
-            pin: { value:"", required:true, validate:RED.validators.number() },
-            intype: { value:"PUD_OFF" },
-            debounce: { value:"25" },
-            read: { value:false }
-        },
-        inputs:0,
-        outputs:1,
-        icon: "rpi.png",
-        label: function() {
-            var suf = "";
-            if (this.intype === "PUD_UP") { suf = "↑ "}
-            if (this.intype === "PUD_DOWN") { suf = "↓ "}
-            return this.name || "PIN: "+suf+bcm2pin[this.pin];
-        },
-        labelStyle: function() {
-            return this.name?"node_label_italic":"";
-        },
-        outputLabels: function() { return "GPIO"+this.pin; },
-        paletteLabel: "pi gpiod",
-        oneditprepare: function() {
-            var pinnow = this.pin;
-            var pintip = this._("pi-gpiod.tip.pin");
-            var pinname = this._("pi-gpiod.pinname");
-            $('#pinform input').on('change', function() {
-                this.pin = $("#pinform input[type='radio']:checked").val();
-                $("#node-input-pin").val(this.pin);
-            });
-            $("#node-input-pin").change(function () {
-                if ($("#node-input-pin").val()) {
-                    $("#pinform input[value="+$("#node-input-pin").val()+"]").prop('checked', true);
-                }
-            });
-        }
-    });
-</script>
-
 <script type="text/html" data-template-name="pi-gpiod out">
     <style>
         .pinTable {
@@ -420,102 +371,146 @@
 </script>
 
 <script type="text/javascript">
-    var bcm2pin = {
-        "2":"3", "3":"5", "4":"7", "14":"8", "15":"10", "17":"11", "18":"12", "27":"13", "22":"15",
-        "23":"16", "24":"18", "10":"19", "9":"21", "25":"22", "11":"23", "8":"24", "7":"26",
-        "5":"29", "6":"31", "12":"32", "13":"33", "19":"35", "16":"36", "26":"37", "20":"38", "21":"40"
-    };
-    RED.nodes.registerType('pi-gpiod out',{
-        category: 'Raspberry Pi',
-        color:"#c6dbef",
-        defaults: {
-            name: { value:"" },
-            host: { value:"localhost" },
-            port: { value:8888 },
-            pin: { value:"", required:true, validate:RED.validators.number() },
-            set: { value:"" },
-            level: { value:"0" },
-            out: { value:"out" },
-            sermin: { value:"1000" },
-            sermax: { value:"2000" },
-            freq: { value:"800" }
-        },
-        inputs:1,
-        outputs:0,
-        icon: "rpi.png",
-        align: "right",
-        label: function() {
-            if (this.out === "pwm") { return this.name || "PWM: "+bcm2pin[this.pin]; }
-            else if (this.out === "ser") { return this.name || "Servo: "+bcm2pin[this.pin]; }
-            else {
+    (function () {
+        var bcm2pin = {
+            "2":"3", "3":"5", "4":"7", "14":"8", "15":"10", "17":"11", "18":"12", "27":"13", "22":"15",
+            "23":"16", "24":"18", "10":"19", "9":"21", "25":"22", "11":"23", "8":"24", "7":"26",
+            "5":"29", "6":"31", "12":"32", "13":"33", "19":"35", "16":"36", "26":"37", "20":"38", "21":"40"
+        };
+        RED.nodes.registerType('pi-gpiod in',{
+            category: 'Raspberry Pi',
+            color:"#c6dbef",
+            defaults: {
+                name: { value:"" },
+                host: { value:"localhost" },
+                port: { value:8888 },
+                pin: { value:"", required:true, validate:RED.validators.number() },
+                intype: { value:"PUD_OFF" },
+                debounce: { value:"25" },
+                read: { value:false }
+            },
+            inputs:0,
+            outputs:1,
+            icon: "rpi.png",
+            label: function() {
                 var suf = "";
-                if (this.set === true) { suf = (this.level === "1") ? "¹ " : "₀ "; }
-                return this.name || "PIN: " + bcm2pin[this.pin] + suf;
+                if (this.intype === "PUD_UP") { suf = "↑ "}
+                if (this.intype === "PUD_DOWN") { suf = "↓ "}
+                return this.name || "PIN: "+suf+bcm2pin[this.pin];
+            },
+            labelStyle: function() {
+                return this.name?"node_label_italic":"";
+            },
+            outputLabels: function() { return "GPIO"+this.pin; },
+            paletteLabel: "pi gpiod",
+            oneditprepare: function() {
+                var pinnow = this.pin;
+                var pintip = this._("pi-gpiod.tip.pin");
+                var pinname = this._("pi-gpiod.pinname");
+                $('#pinform input').on('change', function() {
+                    this.pin = $("#pinform input[type='radio']:checked").val();
+                    $("#node-input-pin").val(this.pin);
+                });
+                $("#node-input-pin").change(function () {
+                    if ($("#node-input-pin").val()) {
+                        $("#pinform input[value="+$("#node-input-pin").val()+"]").prop('checked', true);
+                    }
+                });
             }
-        },
-        labelStyle: function() {
-            return this.name?"node_label_italic":"";
-        },
-        inputLabels: function() { return "GPIO"+this.pin; },
-        paletteLabel: "pi gpiod",
-        oneditprepare: function() {
-            var pinnow = bcm2pin[this.pin];
-            var pintip = this._("pi-gpiod.tip.pin");
-            var pinname = this._("pi-gpiod.pinname");
-            if (!$("#node-input-out").val()) { $("#node-input-out").val("out"); }
+        });
 
-            var hidestate = function () {
-                if ($("#node-input-out").val() === "pwm") {
-                    $('#node-set-freq').show();
-                    $('#node-set-tick').hide();
-                    $('#node-set-state').hide();
-                    $('#node-set-minimax').hide();
-                    $('#node-input-set').prop('checked', false);
-                    $('#dig-tip').hide();
-                    $('#pwm-tip').show();
-                    $('#ser-tip').hide();
-                }
-                else if ($("#node-input-out").val() === "ser") {
-                    $('#node-set-freq').hide();
-                    $('#node-set-tick').hide();
-                    $('#node-set-state').hide();
-                    $('#node-set-minimax').show();
-                    $('#node-input-set').prop('checked', false);
-                    $('#dig-tip').hide();
-                    $('#pwm-tip').hide();
-                    $('#ser-tip').show();
-                }
+        RED.nodes.registerType('pi-gpiod out',{
+            category: 'Raspberry Pi',
+            color:"#c6dbef",
+            defaults: {
+                name: { value:"" },
+                host: { value:"localhost" },
+                port: { value:8888 },
+                pin: { value:"", required:true, validate:RED.validators.number() },
+                set: { value:"" },
+                level: { value:"0" },
+                out: { value:"out" },
+                sermin: { value:"1000" },
+                sermax: { value:"2000" },
+                freq: { value:"800" }
+            },
+            inputs:1,
+            outputs:0,
+            icon: "rpi.png",
+            align: "right",
+            label: function() {
+                if (this.out === "pwm") { return this.name || "PWM: "+bcm2pin[this.pin]; }
+                else if (this.out === "ser") { return this.name || "Servo: "+bcm2pin[this.pin]; }
                 else {
-                    $('#node-set-freq').hide();
-                    $('#node-set-tick').show();
-                    $('#node-set-minimax').hide();
-                    $('#dig-tip').show();
-                    $('#pwm-tip').hide();
-                    $('#ser-tip').hide();
+                    var suf = "";
+                    if (this.set === true) { suf = (this.level === "1") ? "¹ " : "₀ "; }
+                    return this.name || "PIN: " + bcm2pin[this.pin] + suf;
                 }
-            };
-            $("#node-input-out").change(function () { hidestate(); });
-            hidestate();
+            },
+            labelStyle: function() {
+                return this.name?"node_label_italic":"";
+            },
+            inputLabels: function() { return "GPIO"+this.pin; },
+            paletteLabel: "pi gpiod",
+            oneditprepare: function() {
+                var pinnow = bcm2pin[this.pin];
+                var pintip = this._("pi-gpiod.tip.pin");
+                var pinname = this._("pi-gpiod.pinname");
+                if (!$("#node-input-out").val()) { $("#node-input-out").val("out"); }
 
-            var setstate = function () {
-                if ($('#node-input-set').is(":checked")) {
-                    $("#node-set-state").show();
-                } else {
-                    $("#node-set-state").hide();
-                }
-            };
-            $("#node-input-set").change(function () { setstate(); });
-            setstate();
+                var hidestate = function () {
+                    if ($("#node-input-out").val() === "pwm") {
+                        $('#node-set-freq').show();
+                        $('#node-set-tick').hide();
+                        $('#node-set-state').hide();
+                        $('#node-set-minimax').hide();
+                        $('#node-input-set').prop('checked', false);
+                        $('#dig-tip').hide();
+                        $('#pwm-tip').show();
+                        $('#ser-tip').hide();
+                    }
+                    else if ($("#node-input-out").val() === "ser") {
+                        $('#node-set-freq').hide();
+                        $('#node-set-tick').hide();
+                        $('#node-set-state').hide();
+                        $('#node-set-minimax').show();
+                        $('#node-input-set').prop('checked', false);
+                        $('#dig-tip').hide();
+                        $('#pwm-tip').hide();
+                        $('#ser-tip').show();
+                    }
+                    else {
+                        $('#node-set-freq').hide();
+                        $('#node-set-tick').show();
+                        $('#node-set-minimax').hide();
+                        $('#dig-tip').show();
+                        $('#pwm-tip').hide();
+                        $('#ser-tip').hide();
+                    }
+                };
+                $("#node-input-out").change(function () { hidestate(); });
+                hidestate();
 
-            $('#pinform input').on('change', function() {
-                this.pin = $("#pinform input[type='radio']:checked").val();
-                $("#node-input-pin").val(this.pin);
-            });
-            $("#node-input-pin").change(function () {
-                if ($("#node-input-pin").val()) {
-                    $("#pinform input[value="+$("#node-input-pin").val()+"]").prop('checked', true);
-                }
-            });
-        }
-    });
+                var setstate = function () {
+                    if ($('#node-input-set').is(":checked")) {
+                        $("#node-set-state").show();
+                    } else {
+                        $("#node-set-state").hide();
+                    }
+                };
+                $("#node-input-set").change(function () { setstate(); });
+                setstate();
+
+                $('#pinform input').on('change', function() {
+                    this.pin = $("#pinform input[type='radio']:checked").val();
+                    $("#node-input-pin").val(this.pin);
+                });
+                $("#node-input-pin").change(function () {
+                    if ($("#node-input-pin").val()) {
+                        $("#pinform input[value="+$("#node-input-pin").val()+"]").prop('checked', true);
+                    }
+                });
+            }
+        });
+    })();
 </script>
