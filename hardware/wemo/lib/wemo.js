@@ -676,6 +676,7 @@ WeMoNG.prototype.rgb2xy = function rgb2xy(red, green, blue) {
 
 //http://stackoverflow.com/questions/22894498/philips-hue-convert-xy-from-api-to-hex-or-rgb
 WeMoNG.prototype.xy2rgb = function xy2rgb(x,y,bri) {
+  var z, X, Y, Z, r, g, b, maxValue;
   z = 1.0 - x - y;
   Y = bri / 255.0; // Brightness of lamp
   X = (Y / y) * x;
