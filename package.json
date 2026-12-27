@@ -36,6 +36,7 @@
         "@stylistic/eslint-plugin": "6.1.1",
         "cbor-x": "^1.6.12",
         "eslint": "10.17.0",
+        "eslint-plugin-html": "8.2.1",
         "exifreader": "4.59.0",
         "feedparser": "2.6.1",
         "globals": "17.15.1",
