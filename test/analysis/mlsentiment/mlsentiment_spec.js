@@ -43,7 +43,7 @@ describe('mlsentiment Node', function () {
 
     it('should pass on msg if no payload', function (done) {
         var flow = [{ id: "jn1", type: "mlsentiment", wires: [["jn2"]] },
-        { id: "jn2", type: "helper" }];
+            { id: "jn2", type: "helper" }];
         helper.load(sentimentNode, flow, function () {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");

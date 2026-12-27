@@ -65,7 +65,7 @@ module.exports = function (RED) {
             cluster: this.cluster
         });
 
-        
+
 
         node.on("input", function (msg) {
             pusher.trigger(this.channel, this.eventname, {

@@ -25,7 +25,7 @@ module.exports = function(RED) {
         }
         if (this.credentials && this.credentials.user && this.credentials.password) {
             this.user = this.credentials.user;
-            this.password =  this.credentials.password;
+            this.password = this.credentials.password;
         } else {
             this.user = n.user;
             this.password = n.password;
@@ -38,7 +38,7 @@ module.exports = function(RED) {
         } else {
             url += this.hostname + ":" + this.port + "/" + this.db;
         }
-        if (this.connectOptions){
+        if (this.connectOptions) {
             url += "?" + this.connectOptions;
         }
 
@@ -279,16 +279,16 @@ module.exports = function(RED) {
                                     node.error(err,msg);
                                 }
                                 else {
-                                     cursor.toArray(function(cursorError, cursorDocs) {
-                                       //console.log(cursorDocs);
-                                       if (cursorError) {
-                                         node.error(cursorError,msg);
-                                       }
-                                       else {
-                                         msg.payload = cursorDocs;
-                                         node.send(msg);
-                                       }
-                                     });
+                                    cursor.toArray(function(cursorError, cursorDocs) {
+                                        //console.log(cursorDocs);
+                                        if (cursorError) {
+                                            node.error(cursorError,msg);
+                                        }
+                                        else {
+                                            msg.payload = cursorDocs;
+                                            node.send(msg);
+                                        }
+                                    });
                                 }
                             });
                         }

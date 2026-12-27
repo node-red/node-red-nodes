@@ -12,7 +12,7 @@ module.exports = function(RED) {
         var tout;
         var click = false;
         var keylookup = { "44":"space", "82":"up", "81":"down", "79":"right", "80":"left",
-                            "26":"w", "4":"a", "22":"s", "7":"d", "9":"f", "10":"g" };
+            "26":"w", "4":"a", "22":"s", "7":"d", "9":"f", "10":"g" };
 
         var findmakey = function() {
             node.log("looking for MakeyMakey");

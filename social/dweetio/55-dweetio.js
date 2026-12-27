@@ -22,10 +22,10 @@ module.exports = function(RED) {
             var thing = node.thing || msg.thing;
             try {
                 dweetio.dweet_for(thing, msg.payload, function(err, dweet) {
-                        //console.log(dweet.thing);   // "my-thing"
-                        //console.log(dweet.content); // The content of the dweet
-                        //console.log(dweet.created); // The create date of the dweet
-                    });
+                    //console.log(dweet.thing);   // "my-thing"
+                    //console.log(dweet.content); // The content of the dweet
+                    //console.log(dweet.created); // The create date of the dweet
+                });
             }
             catch (err) {
                 node.log(err);

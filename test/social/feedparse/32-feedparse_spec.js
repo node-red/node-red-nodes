@@ -13,7 +13,7 @@ describe("FeedParseNode", () => {
         helper.stopServer();
     });
 
-    it("should be loaded",  async function () {
+    it("should be loaded", async function () {
         const flow = [{id:"n1", type:"feedparse", interval: 15, url: "test", name: "feedparse" }];
         await helper.load(feedParserNode, flow, () => {
             const n1 = helper.getNode("n1");
@@ -23,7 +23,7 @@ describe("FeedParseNode", () => {
     });
 
 
-    it("get news feed",  async function () {
+    it("get news feed", async function () {
         const flow = [
             {id:"n1", type:"feedparse", interval: 15, url: "https://feeds.bbci.co.uk/news/rss.xml?edition=uk", name: "feedparse" , wires:[["n2"]] },
             { id: "n2", type: "helper" }
@@ -35,7 +35,7 @@ describe("FeedParseNode", () => {
             n2.on("input", async function(msg) {
                 console.log("REPLY IS", msg);
                 msg.topic.should.startWith("http://feeds.bbci.co.uk");
-                if (count === 0){
+                if (count === 0) {
                     // done();
                     count++;
                 }
@@ -43,7 +43,7 @@ describe("FeedParseNode", () => {
         });
     });
 
-    it("invalid interval",  async function () {
+    it("invalid interval", async function () {
         const flow = [
             {id:"n1", type:"feedparse", interval: 35791, url: "https://feeds.bbci.co.uk/news/rss.xml?edition=uk", name: "feedparse" , wires:[["n2"]] },
             { id: "n2", type: "helper" }
