@@ -30,15 +30,7 @@ module.exports = function(grunt) {
                 //"sub": true       // don't warn that foo['bar'] should be written as foo.bar
             },
             all: {
-                src: ['*/*/*.js'],
-                filter: function(filepath) { // on some developer machines the test coverage HTML report utilities cause further failures
-                    if ((filepath.indexOf("coverage/") !== -1) || (filepath.indexOf("node_modules") !== -1)) {
-                        console.log( "\033[30m  filtered out \033[32m:\033[37m " + filepath + "\033[0m");
-                        return false;
-                    } else {
-                        return true;
-                    }
-                }
+                src: ['**/*.js', '!**/node_modules/**', '!coverage/**']
             },
         },
         inlinelint: {
