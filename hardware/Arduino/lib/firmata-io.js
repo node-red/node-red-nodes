@@ -187,8 +187,8 @@ const SYSEX_RESPONSE = {
         major: board.buffer[2],
         minor: board.buffer[3],
       },
-    }),
-      board.emit("queryfirmware");
+    });
+    board.emit("queryfirmware");
   },
 
   /**
@@ -401,9 +401,9 @@ const SYSEX_RESPONSE = {
     const command = board.buffer[2];
     const deviceNum = board.buffer[3];
     const value =
-      command === 0x06 || command === 0x0a
-        ? decode32BitSignedInteger(board.buffer.slice(4, 9))
-        : null;
+      command === 0x06 || command === 0x0a ?
+        decode32BitSignedInteger(board.buffer.slice(4, 9)) :
+        null;
 
     if (command === 0x06) {
       board.emit(`stepper-position-${deviceNum}`, value);
@@ -2138,9 +2138,9 @@ class Firmata extends Emitter {
       speed & 0x7f,
       (speed >> 7) & 0x7f,
 
-      ...(accel > 0 || decel > 0
-        ? [accel & 0x7f, (accel >> 7) & 0x7f, decel & 0x7f, (decel >> 7) & 0x7f]
-        : []),
+      ...(accel > 0 || decel > 0 ?
+        [accel & 0x7f, (accel >> 7) & 0x7f, decel & 0x7f, (decel >> 7) & 0x7f] :
+        []),
 
       END_SYSEX,
     ]);
@@ -2619,6 +2619,9 @@ if (process.env.IS_TEST_MODE) {
     },
     get i2cActive() {
       return i2cActive;
+    },
+    get transport() {
+      return Transport;
     },
     set transport(value) {
       transport = Transport;

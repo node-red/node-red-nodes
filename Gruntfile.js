@@ -36,16 +36,16 @@ module.exports = function(grunt) {
         inlinelint: {
             html: ['*/*/*.html', '!node_modules/*/*.html', '!*/node_modules/*.html'],
             options: {
-                jshintrc: ".jshintrc"
-                ,reporter: require('jshint-stylish')
+                jshintrc: ".jshintrc",
+                reporter: require('jshint-stylish')
             }
         },
         jscs: {
             src: "*/*/*.js",
             options: {
                 config: ".jscsrc",
-                reporter: "inline"
-                ,fix: true
+                reporter: "inline",
+                fix: true
             }
         }
     });
