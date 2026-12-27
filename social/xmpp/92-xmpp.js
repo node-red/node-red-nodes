@@ -152,17 +152,17 @@ module.exports = function(RED) {
             else if (stanza.is('presence')) {
                 if (['subscribe','subscribed','unsubscribe','unsubscribed'].indexOf(stanza.attrs.type) > -1) {
                     if (RED.settings.verbose || LOGITALL) {that.log("got a subscription based message"); }
-                    switch(stanza.attrs.type) {
-                    case 'subscribe':
+                    switch (stanza.attrs.type) {
+                        case 'subscribe':
                         // they're asking for permission let's just say yes
-                        var response = xml('presence',
-                            {type:'subscribed', to:stanza.attrs.from});
-                        // if an error comes back we can't really blame anyone else
-                        that.used(that);
-                        that.client.send(response);
-                        break;
-                    default:
-                        that.log("Was told we've "+stanza.attrs.type+" from "+stanza.attrs.from+" but we don't really care");
+                            var response = xml('presence',
+                                {type:'subscribed', to:stanza.attrs.from});
+                            // if an error comes back we can't really blame anyone else
+                            that.used(that);
+                            that.client.send(response);
+                            break;
+                        default:
+                            that.log("Was told we've "+stanza.attrs.type+" from "+stanza.attrs.from+" but we don't really care");
                     }
                 }
                 if (stanza.attrs.to && stanza.attrs.to.indexOf(that.jid) !== -1) {
@@ -226,7 +226,7 @@ module.exports = function(RED) {
             }
             if (that.connected) {
                 await that.client.send(xml('presence', {type:'unavailable'}));
-                try{
+                try {
                     if (RED.settings.verbose || LOGITALL) {
                         that.log("Calling stop() after close, status is "+that.client.status);
                     }
@@ -298,7 +298,7 @@ module.exports = function(RED) {
     }
 
     // separated out since we want the same functionality from both in and out nodes
-    function errorHandler(node, err){
+    function errorHandler(node, err) {
         if (!node.quiet) {
             node.quiet = true;
             // if the error has a "stanza" then we've probably done something wrong and the
@@ -454,7 +454,7 @@ module.exports = function(RED) {
                         }
                         else { msg.topic = ids[0]; }
                         // if (RED.settings.verbose || LOGITALL) { node.log("Received a message from "+stanza.attrs.from); }
-                        if (!node.join && ((node.from[0] === "") || (node.from.includes(stanza.attrs.from.split('/')[0])) || (node.from.includes(stanza.attrs.from.split('/')[1]))  )) {
+                        if (!node.join && ((node.from[0] === "") || (node.from.includes(stanza.attrs.from.split('/')[0])) || (node.from.includes(stanza.attrs.from.split('/')[1])) )) {
                             node.send([msg,null]);
                         }
                     }

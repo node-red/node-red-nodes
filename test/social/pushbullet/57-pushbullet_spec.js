@@ -14,24 +14,24 @@ var pushbulletStub = function() {
 
     this.streamEmitter = new EventEmitter();
     this.streamObj = {
-        on: function(key, cb){ self.streamEmitter.on(key, cb);},
-        setMaxListeners: function(){},
-        close: function(){},
-        connect: function(){}
+        on: function(key, cb) { self.streamEmitter.on(key, cb);},
+        setMaxListeners: function() {},
+        close: function() {},
+        connect: function() {}
     }
 
     // funcs
-    this.me = function(cb){ cb(null, data.me); };
-    this.history = function(opts, cb){ cb(null, getPushReply('note')); };
-    this.devices = function(){};
+    this.me = function(cb) { cb(null, data.me); };
+    this.history = function(opts, cb) { cb(null, getPushReply('note')); };
+    this.devices = function() {};
 
     // pushes
-    this.note = function(){};
-    this.file = function(){};
-    this.link = function(){};
-    this.list = function(){};
-    this.address = function(){};
-    this.push = function(){};
+    this.note = function() {};
+    this.file = function() {};
+    this.link = function() {};
+    this.list = function() {};
+    this.address = function() {};
+    this.push = function() {};
 
     // websocket
     this.stream = function() {
@@ -39,8 +39,8 @@ var pushbulletStub = function() {
     };
 
     // modifiers
-    this.deletePush = function(){};
-    this.updatePush = function(){};
+    this.deletePush = function() {};
+    this.updatePush = function() {};
 
 };
 

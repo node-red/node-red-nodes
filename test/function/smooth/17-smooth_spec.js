@@ -338,7 +338,7 @@ describe('smooth node', function() {
             n1.emit("input", {payload:7});
             n1.emit("input", {payload:8});
             n1.emit("input", {payload:9})
-;            n1.emit("input", {payload:0});
+            ; n1.emit("input", {payload:0});
         });
     });
     it("should reduce the number of messages by max value, if asked", function(done) {

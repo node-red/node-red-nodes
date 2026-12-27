@@ -46,7 +46,7 @@ module.exports = function(RED) {
             }
 
             if (msg.payload == "1") {
-                switch(this.color) {
+                switch (this.color) {
                     case 0:
                         set_led_green(this.led_green, this.led_red);
                         break;

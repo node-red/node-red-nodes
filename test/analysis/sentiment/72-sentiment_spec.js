@@ -43,7 +43,7 @@ describe('sentiment Node', function() {
 
     it('should pass on msg if no payload', function(done) {
         var flow = [{id:"jn1",type:"sentiment",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");
@@ -59,7 +59,7 @@ describe('sentiment Node', function() {
 
     it('should add a positive score for good words', function(done) {
         var flow = [{id:"jn1",type:"sentiment",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");
@@ -81,7 +81,7 @@ describe('sentiment Node', function() {
 
     it('should add a positive score for good words - alternative property', function(done) {
         var flow = [{id:"jn1",type:"sentiment",property:"foo",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");
@@ -103,7 +103,7 @@ describe('sentiment Node', function() {
 
     it('should add a negative score for bad words', function(done) {
         var flow = [{id:"jn1",type:"sentiment",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");
@@ -121,7 +121,7 @@ describe('sentiment Node', function() {
 
     it('should add a negative score for bad words - alternative property', function(done) {
         var flow = [{id:"jn1",type:"sentiment",property:"foo",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");
@@ -139,7 +139,7 @@ describe('sentiment Node', function() {
 
     it('should allow you to override word scoring', function(done) {
         var flow = [{id:"jn1",type:"sentiment",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");
@@ -158,7 +158,7 @@ describe('sentiment Node', function() {
 
     it('should allow you to override word scoring - alternative property', function(done) {
         var flow = [{id:"jn1",type:"sentiment",property:"foo",wires:[["jn2"]]},
-                    {id:"jn2", type:"helper"}];
+            {id:"jn2", type:"helper"}];
         helper.load(sentimentNode, flow, function() {
             var jn1 = helper.getNode("jn1");
             var jn2 = helper.getNode("jn2");

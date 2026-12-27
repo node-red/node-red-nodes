@@ -71,7 +71,7 @@ describe('rbe node', function() {
                     msg.should.have.a.property("payload",1);
                     c+=1;
                 }
-                else  {
+                else {
                     c += 1;
                     msg.should.have.a.property("topic","c");
                     msg.should.have.a.property("payload",1);
@@ -139,7 +139,7 @@ describe('rbe node', function() {
                     msg.should.have.a.property("payload",1);
                     c+=1;
                 }
-                else  {
+                else {
                     msg.should.have.a.property("topic","a");
                     msg.should.have.a.property("payload",2);
                     done();

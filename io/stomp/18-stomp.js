@@ -28,7 +28,7 @@ module.exports = function(RED) {
     }
 
     function setStatusConnecting(node, allNodes) {
-        if(allNodes) {
+        if (allNodes) {
             for (var id in node.users) {
                 if (hasProperty(node.users, id)) {
                     node.users[id].status({ fill: "yellow", shape: "ring", text: "node-red:common.status.connecting" });
@@ -40,7 +40,7 @@ module.exports = function(RED) {
     }
 
     function setStatusConnected(node, allNodes) {
-        if(allNodes) {
+        if (allNodes) {
             for (var id in node.users) {
                 if (hasProperty(node.users, id)) {
                     node.users[id].status({ fill: "green", shape: "dot", text: "node-red:common.status.connected" });
@@ -52,7 +52,7 @@ module.exports = function(RED) {
     }
 
     function setStatusError(node, allNodes, message = undefined) {
-        if(allNodes) {
+        if (allNodes) {
             for (var id in node.users) {
                 if (hasProperty(node.users, id)) {
                     node.users[id].status({ fill: "red", shape: "dot", text: message ?? "error" });
@@ -514,7 +514,7 @@ module.exports = function(RED) {
 // ----------------------------------------------
 // ----------------- Helpers --------------------
 // ----------------------------------------------
-    /**
+/**
      * Helper function for applying changes to an objects properties ONLY when the src object actually has the property.
      * This avoids setting a `dst` property null/undefined when the `src` object doesnt have the named property.
      * @param {object} src Source object containing properties
@@ -522,23 +522,23 @@ module.exports = function(RED) {
      * @param {string} propName The property name to set in the Destination object
      * @param {boolean} force force the dst property to be updated/created even if src property is empty
      */
-    function setIfHasProperty(src, dst, propName, force) {
-        if (src && dst && propName) {
-            const ok = force || hasProperty(src, propName);
-            if (ok) {
-                dst[propName] = src[propName];
-            }
+function setIfHasProperty(src, dst, propName, force) {
+    if (src && dst && propName) {
+        const ok = force || hasProperty(src, propName);
+        if (ok) {
+            dst[propName] = src[propName];
         }
     }
+}
 
-    /**
+/**
      * Helper function to test an object has a property
      * @param {object} obj Object to test
      * @param {string} propName Name of property to find
      * @returns true if object has property `propName`
      */
-    function hasProperty(obj, propName) {
-        //JavaScript does not protect the property name hasOwnProperty
-        //Object.prototype.hasOwnProperty.call is the recommended/safer test
-        return Object.prototype.hasOwnProperty.call(obj, propName);
-    }
+function hasProperty(obj, propName) {
+    //JavaScript does not protect the property name hasOwnProperty
+    //Object.prototype.hasOwnProperty.call is the recommended/safer test
+    return Object.prototype.hasOwnProperty.call(obj, propName);
+}

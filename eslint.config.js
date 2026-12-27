@@ -113,6 +113,43 @@ module.exports = [
         }
     },
     {
+        // Formatting rules ported from the old .jscsrc (jscs only ran on `grunt style`, never in npm test)
+        files: ["**/*.js"],
+        rules: {
+            "@stylistic/indent": ["error", 4, { SwitchCase: 1 }],                   // validateIndentation: 4
+            "@stylistic/no-tabs": "error",                                         // disallowTabs
+            "@stylistic/no-mixed-spaces-and-tabs": "error",                        // disallowMixedSpacesAndTabs
+            "@stylistic/no-multi-spaces": ["error", { ignoreEOLComments: true }],  // disallowMultipleSpaces
+            "@stylistic/no-trailing-spaces": "error",                              // disallowTrailingWhitespace
+            "@stylistic/keyword-spacing": "error",                                 // requireSpaceAfterKeywords
+            "@stylistic/space-before-blocks": "error",                             // requireSpaceBeforeBlockStatements, requireSpacesInFunction
+            "@stylistic/semi-spacing": "error",                                    // requireSpacesInForStatement
+            "@stylistic/max-len": ["error", { code: 280 }]                         // maximumLineLength: 280
+            // disallowNewlineBeforeBlockStatements is not ported: brace-style would also flag
+            // the `}` / `else {` on the next line style used throughout the repo
+        }
+    },
+    {
+        // Vendored third party code keeps its own formatting
+        files: [
+            "hardware/Arduino/lib/**",
+            "hardware/pigpiod/js-pigpio/**",
+            "hardware/wemo/lib/**",
+            "test/social/pushbullet/data.js"
+        ],
+        rules: {
+            "@stylistic/indent": "off",
+            "@stylistic/no-tabs": "off",
+            "@stylistic/no-mixed-spaces-and-tabs": "off",
+            "@stylistic/no-multi-spaces": "off",
+            "@stylistic/no-trailing-spaces": "off",
+            "@stylistic/keyword-spacing": "off",
+            "@stylistic/space-before-blocks": "off",
+            "@stylistic/semi-spacing": "off",
+            "@stylistic/max-len": "off"
+        }
+    },
+    {
         // TODO: block scoped vars are notorious bug sources and these files should be improved.
         // Silencing lint for now. Remove a file from this list once it passes block-scoped-var.
         files: [

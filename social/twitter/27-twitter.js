@@ -642,7 +642,7 @@ module.exports = function(RED) {
                                     node.status({});
                                 } else {
                                     node.status({fill:"red",shape:"ring",text:"twitter.status.failed"});
-                                    
+
                                     if ('error' in result.body && typeof result.body.error === 'string') {
                                         node.error(result.body.error,msg);
                                     } else {
