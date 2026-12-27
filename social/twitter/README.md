@@ -1,6 +1,10 @@
 node-red-node-twitter
 =====================
 
+**Deprecated:** this node is no longer maintained. It uses the old Twitter v1.1 API.
+
+Code lives in old commit [`27bc1ee`](https://github.com/node-red/node-red-nodes/tree/27bc1eea07cbf9f488cf2b8f271a281bcfcbd3cc/social/twitter) only on the node-red-nodes repo.
+
 <a href="http://nodered.org" target="_new">Node-RED</a> nodes to talk to Twitter.
 
 The Twitter API will **NOT** deliver 100% of all tweets. This does **NOT** give access to the Twitter Firehose.

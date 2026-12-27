@@ -1,5 +1,9 @@
 node-red-node-prowl
 ===================
+**Deprecated:** this node is no longer maintained. It depends on the deprecated `request`
+library, which has known security vulnerabilities.
+
+Code lives in old commit [`5c333db`](https://github.com/node-red/node-red-nodes/tree/5c333db0ddb445442a998452e7c55e89b81e08da/social/prowl) only on the node-red-nodes repo.
 
 A <a href="http://nodered.org" target="_new">Node-RED</a> node to send alerts via <a href="http://www.prowlapp.com/" target="_new">Prowl</a>.
 

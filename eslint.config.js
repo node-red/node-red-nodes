@@ -158,9 +158,7 @@ module.exports = [
         files: [
             "hardware/pigpiod/pi-gpiod.js",
             "hardware/wemo/lib/wemo.js",
-            "social/prowl/57-prowl.js",
             "social/twilio/56-twilio.js",
-            "social/twitter/27-twitter.js",
             "social/xmpp/92-xmpp.js",
             "utility/daemon/daemon.js"
         ],
