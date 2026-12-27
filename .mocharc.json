@@ -1,0 +1,8 @@
+{
+    "spec": "test/*/*/*_spec.js",
+    "ui": "bdd",
+    "reporter": "spec",
+    "timeout": 3000,
+    "check-leaks": true,
+    "globals": ["expect"]
+}

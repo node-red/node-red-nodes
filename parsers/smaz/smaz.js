@@ -24,7 +24,7 @@ var cb = rc.reduce(function(result, item, index, array) {
     return result;
 }, {})
 
-var smaz = module.exports = {
+var smaz = {
     codebook: cb,
     reverse_codebook: rc,
     flush_verbatim: function(verbatim) {
@@ -122,3 +122,5 @@ var smaz = module.exports = {
         return output;
     }
 };
+
+module.exports = smaz;

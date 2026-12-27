@@ -110,8 +110,8 @@ var reverseCapabilityMap = {
 
 var WeMoNG = function () {
   this.devices = {};
-  this._client;
-  this._interval;
+  this._client = undefined;
+  this._interval = undefined;
   events.EventEmitter.call(this);
 
   this.capabilityMap = capabilityMap;
@@ -178,7 +178,9 @@ WeMoNG.prototype.start = function start() {
           if (!err && json && json.root) {
             var device = { ip: location.hostname, port: location.port };
             for (var key in json.root.device[0]) {
-              device[key] = json.root.device[0][key][0];
+              if (Object.prototype.hasOwnProperty.call(json.root.device[0], key)) {
+                device[key] = json.root.device[0][key][0];
+              }
             }
             if (device.deviceType == "urn:Belkin:device:bridge:1") {
               //console.log( device.ip + ' -' + device.deviceType);
@@ -234,8 +236,9 @@ WeMoNG.prototype.start = function start() {
                             }
                             var groupinfo = result2.DeviceLists.DeviceList[0].GroupInfos;
                             if (groupinfo) {
+                              var group;
                               for(var i=0; i<groupinfo.length; i++) {
-                                var group = {
+                                group = {
                                   "ip": ip,
                                   "port": port,
                                   "udn": device.UDN,
@@ -676,6 +679,7 @@ WeMoNG.prototype.rgb2xy = function rgb2xy(red, green, blue) {
 
 //http://stackoverflow.com/questions/22894498/philips-hue-convert-xy-from-api-to-hex-or-rgb
 WeMoNG.prototype.xy2rgb = function xy2rgb(x,y,bri) {
+  var z, X, Y, Z, r, g, b, maxValue;
   z = 1.0 - x - y;
   Y = bri / 255.0; // Brightness of lamp
   X = (Y / y) * x;
@@ -690,9 +694,9 @@ WeMoNG.prototype.xy2rgb = function xy2rgb(x,y,bri) {
   r /= maxValue;
   g /= maxValue;
   b /= maxValue;
-  r = r * 255;   if (r < 0) { r = 255 };
-  g = g * 255;   if (g < 0) { g = 255 };
-  b = b * 255;   if (b < 0) { b = 255 };
+  r = r * 255;   if (r < 0) { r = 255; }
+  g = g * 255;   if (g < 0) { g = 255; }
+  b = b * 255;   if (b < 0) { b = 255; }
 
   return [r,g,b];
 };

@@ -1,4 +1,3 @@
-/* eslint-env node */
 const net = require('net');
 const _pi_gpio_command = require('./utils.js')._pi_gpio_command;
 const _socklock = require('./utils.js')._socklock;

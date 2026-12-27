@@ -52,11 +52,6 @@ module.exports = function(RED) {
                 var wsPath = RED.settings.httpNodeRoot || "/";
                 wsPath = wsPath + (wsPath.slice(-1) == "/" ? "":"/") + "sensehat-simulator/ws"
 
-                var storeListener = function(event,listener) {
-                    if (event == "error" || event == "upgrade" || event == "listening") {
-                        wsServerListeners[event] = listener;
-                    }
-                }
                 // Create a WebSocket Server
                 hatWS = new ws.Server({noServer: true});
                 hatWS.on('error', function(err) {

@@ -34,14 +34,12 @@ class _socklock {
         this._next = [];
     }
 
-    /* eslint: no-unmodified-loop-condition */
     _acquireLock() {
         "use strict";
         let timeout = false;
         setTimeout(() => {
             timeout = true
         }, 500);
-        /* eslint-disable no-unmodified-loop-condition */
         while (!timeout && _LOCKS[this.host + ':' + this.port] !== undefined) {
             if (_LOCKS[this.host + ':' + this.port] === undefined) {
                 _LOCKS[this.host + ':' + this.port] = 'Locked';
@@ -49,7 +47,6 @@ class _socklock {
                 throw new Error('Can not acquire Lock');
             }
         }
-        /* eslint-disable no-unmodified-loop-condition */
     }
 
     _releaseLock() {

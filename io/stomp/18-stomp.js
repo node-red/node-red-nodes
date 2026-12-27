@@ -1,4 +1,3 @@
-/* jshint ignore:start */
 module.exports = function(RED) {
     "use strict";
     var StompClient = require('stomp-client');
@@ -85,7 +84,7 @@ module.exports = function(RED) {
         /** Array of callbacks to be called once the connection to the broker has been made */
         node.connectedCallbacks = [];
         /** @type { StompClient } */
-        node.client;
+        node.client = undefined;
         node.setOptions = function(options, init) {
             if (!options || typeof options !== "object") {
                 return; // Nothing to change
@@ -543,4 +542,3 @@ module.exports = function(RED) {
         //Object.prototype.hasOwnProperty.call is the recommended/safer test
         return Object.prototype.hasOwnProperty.call(obj, propName);
     }
-/* jshint ignore:end */

@@ -1,6 +1,5 @@
 
 module.exports = function(RED) {
-    /*jshint -W082 */
     "use strict";
     var settings = RED.settings;
     var events = require("events");
@@ -305,7 +304,7 @@ module.exports = function(RED) {
                 // if we use "count", we already know how big the buffer will be
                 var bufSize = (spliton === "count") ? Number(newline): bufMaxSize;
 
-                waitfor = waitfor.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0"); // jshint ignore:line
+                waitfor = waitfor.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0");
                 if (waitfor.substr(0,2) == "0x") { waitfor = parseInt(waitfor,16); }
                 if (waitfor.length === 1) { waitfor = waitfor.charCodeAt(0); }
                 var active = (waitfor === "") ? true : false;
@@ -317,10 +316,10 @@ module.exports = function(RED) {
                     splitc = new Buffer.from([newline]);
                 }
                 else {
-                    splitc = new Buffer.from(newline.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0")); // jshint ignore:line
+                    splitc = new Buffer.from(newline.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0"));
                 }
                 if (addchar === true) { addchar = splitc; }
-                addchar = addchar.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0"); // jshint ignore:line
+                addchar = addchar.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0");
                 if (addchar.substr(0,2) == "0x") { addchar = new Buffer.from([addchar]); }
                 connections[id] = (function() {
                     var obj = {

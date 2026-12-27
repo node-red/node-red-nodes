@@ -25,7 +25,7 @@ module.exports = function(RED) {
                 notifier.notify({ message:msg.payload, title:title, icon:icon });
             }
             else {
-                notifier.notify({ message:msg.payload, icon:imagefile });
+                notifier.notify({ message:msg.payload, icon:icon });
             }
         });
     }

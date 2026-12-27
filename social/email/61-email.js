@@ -1,5 +1,3 @@
-/* eslint-disable indent */
-
 // const { domainToUnicode } = require("url");
 
 /**

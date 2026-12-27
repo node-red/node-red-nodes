@@ -216,7 +216,7 @@ module.exports = function(RED) {
         }
     }
 
-    function reportErrorAndExit() {
+    function reportErrorAndExit(_newNode) {
         updateNodeStatus(_newNode, ndStats.pinConflict);
         _newNode.error("This pin number is already in use by this Node:" + _newNode.id);
         return true;
@@ -239,9 +239,9 @@ module.exports = function(RED) {
 
 
             if ( _ch.pinType === c_ANALOG) {
-                if (_pin === _parentNode.board.analogPins[_ch.pin]) { return reportErrorAndExit(); }// found similar! Exit
+                if (_pin === _parentNode.board.analogPins[_ch.pin]) { return reportErrorAndExit(_newNode); }// found similar! Exit
             } else {
-                if (_pin === _ch.pin) { return reportErrorAndExit(); } // found similar! Exit
+                if (_pin === _ch.pin) { return reportErrorAndExit(_newNode); } // found similar! Exit
             }
         }
         return false; // not found any pin-conflict
@@ -766,7 +766,7 @@ module.exports = function(RED) {
                     }
                     else {
                         updateNodeStatus(nodeOut, ndStats.wrongPin);
-                        nodeIn.error(c_fbr + " Output Node " + c_invalidPin + nodeOut.pin);
+                        nodeOut.error(c_fbr + " Output Node " + c_invalidPin + nodeOut.pin);
                     }
                 }
 
