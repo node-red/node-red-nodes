@@ -766,7 +766,7 @@ module.exports = function(RED) {
                     }
                     else {
                         updateNodeStatus(nodeOut, ndStats.wrongPin);
-                        nodeIn.error(c_fbr + " Output Node " + c_invalidPin + nodeOut.pin);
+                        nodeOut.error(c_fbr + " Output Node " + c_invalidPin + nodeOut.pin);
                     }
                 }
 
