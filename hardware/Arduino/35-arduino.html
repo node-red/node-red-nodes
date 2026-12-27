@@ -60,7 +60,7 @@
                         $("#node-config-lookup-serial-icon").removeClass('spinner').addClass('fa-search');
                         $("#node-config-lookup-serial").removeClass('disabled');
                         // Ensure ports is an array (fallback to empty array)
-                        ports = data || [];
+                        var ports = data || [];
 
                         $("#node-config-input-device").autocomplete({
                             source: ports,
