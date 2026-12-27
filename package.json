@@ -9,7 +9,8 @@
         "url": "https://github.com/node-red/node-red-nodes.git"
     },
     "scripts": {
-        "test": "grunt"
+        "lint": "eslint .",
+        "test": "npm run lint && mocha"
     },
     "contributors": [
         {
@@ -32,15 +33,12 @@
     ],
     "devDependencies": {
         "@rowanmanning/feed-parser": "2.1.5",
+        "@stylistic/eslint-plugin": "6.1.1",
         "cbor-x": "^1.6.12",
+        "eslint": "10.17.0",
         "exifreader": "4.59.0",
         "feedparser": "2.6.1",
-        "grunt": "1.6.3",
-        "grunt-cli": "1.5.0",
-        "grunt-contrib-jshint": "3.2.0",
-        "grunt-jscs": "3.0.1",
-        "grunt-lint-inline": "1.0.0",
-        "grunt-simple-mocha": "0.4.1",
+        "globals": "17.15.1",
         "imap": "0.8.19",
         "mailparser": "3.15.14",
         "markdown-it": "15.2.1",
@@ -71,29 +69,9 @@
             "semver": "5.7.2"
         },
         "lodash": "4.18.1",
-        "minimatch": "3.1.5",
-        "grunt-jscs": {
-            "jscs": {
-                "jsonlint": {
-                    "nomnom": {
-                        "underscore": "1.13.7"
-                    }
-                }
-            }
-        },
-        "grunt-lint-inline": {
-            "grunt-contrib-jshint": {
-                "jshint": {
-                    "shelljs": "0.10.0"
-                }
-            }
-        }
+        "minimatch": "3.1.5"
     },
     "engines": {
         "node": ">=22.13"
-    },
-    "dependencies": {
-        "jshint": "2.13.6",
-        "jshint-stylish": "2.2.1"
     }
 }

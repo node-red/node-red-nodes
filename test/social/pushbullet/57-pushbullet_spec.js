@@ -1,5 +1,3 @@
-/*jshint expr: true*/
-
 var sinon = require('sinon');
 var should = require("should");
 var proxyquire = require("proxyquire");

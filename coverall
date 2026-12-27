@@ -1,3 +1,3 @@
 # check coverage of tests... and browse report
-nyc --check-coverage --reporter=html grunt
+nyc --check-coverage --reporter=html npm test
 /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome coverage/index.html

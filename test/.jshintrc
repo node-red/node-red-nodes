@@ -1,5 +1,0 @@
-{
-    "extends": "../.jshintrc",
-    "mocha": true,      // describe, it, before, after... globals
-    "expr": true        // allow should.js style assertions like `x.should.be.true;`
-}

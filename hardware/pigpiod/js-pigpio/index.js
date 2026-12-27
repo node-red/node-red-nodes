@@ -1,5 +1,3 @@
-/* eslint-env node */
-
 const def = require('./definitions.js');
 const net = require('net');
 const assert = require('assert');
