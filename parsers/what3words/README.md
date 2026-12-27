@@ -1,6 +1,11 @@
 node-red-node-what3words
 ========================
 
+**Deprecated:** this node is no longer maintained. It uses the old what3words v2 API
+and dependencies with known security vulnerabilities.
+
+Code lives in old commit [`5c333db`](https://github.com/node-red/node-red-nodes/tree/5c333db0ddb445442a998452e7c55e89b81e08da/parsers/what3words) only on the node-red-nodes repo.
+
 A <a href="http://nodered.org" target="_new">Node-RED</a> node to convert positions to what3words...
 
 Install
