@@ -31,91 +31,93 @@
 </script>
 
 <script type="text/javascript">
+(function () {
 
-var timerParameterValidator = function(node,v) {
-    var mode = getMode(node)
-    if (mode === "triggered") {
-        return true;
+    var timerParameterValidator = function(node,v) {
+        var mode = getMode(node)
+        if (mode === "triggered") {
+            return true;
+        }
+        if (v == "") {
+            return false;
+        }
+        return RED.validators.number()(v);
     }
-    if (v == "") {
-        return false;
+    var hostParameterValidator = function(node,v) {
+        var mode = getMode(node)
+        if (mode === "triggered") {
+            return true;
+        }
+        return v != ""
     }
-    return RED.validators.number()(v);
-}
-var hostParameterValidator = function(node,v) {
-    var mode = getMode(node)
-    if (mode === "triggered") {
-        return true;
+    var getMode = function(node) {
+        if (node) {
+            return node.mode
+        } else {
+            let $mode = $( "#node-input-mode" );
+            return $mode.val();
+        }
     }
-    return v != ""
-}
-var getMode = function(node) {
-    if (node) {
-        return node.mode
-    } else {
-        let $mode = $( "#node-input-mode" );
-        return $mode.val();
-    }
-}
 
-RED.nodes.registerType("ping",{
-    category: "network-input",
-    color:"#fdf0c2",
-    defaults: {
-        protocol: {value:"Automatic"},
-        mode: {value:"timed"},
-        name: {value:""},
-        host: {value:"", validate: function(v) {
-            return hostParameterValidator(this,v);
-        }
-        },
-        timer: {value:"20", validate: function(v) {
-            return timerParameterValidator(this,v);
-        }
-        },
-        inputs: {value:0}
-    },
-    inputs:0,
-    outputs:1,
-    icon: "alert.png",
-    paletteLabel: function() {
-        return this._("ping.ping");
-    },
-    label: function() {
-        let lbl = this.name||this.host||this._("ping.ping");
-        if (lbl.split(',').length > 1) {
-            lbl = this._("ping.ping");
-        }
-        return lbl;
-    },
-    labelStyle: function() {
-        return this.name?"node_label_italic":"";
-    },
-    oneditprepare: function () {
-        let node = this;
-        let $timer = $("#div-node-input-timer");
-        let $tip = $("#node-ping-tip");
-        $("#node-input-mode").val(node.mode);
-        let $mode = $( "#node-input-mode" );
-        function updateControlsVisibility() {
-            node.mode = $mode.val();
-            switch (node.mode) {
-                case "triggered":
-                    node.inputs = 1;
-                    node._def.inputs = 1
-                    $timer.hide();
-                    $tip.show();
-                    break;
-                default:
-                    node.inputs = 0;
-                    node._def.inputs = 0;
-                    $timer.show();
-                    $tip.hide();
-                    break;
+    RED.nodes.registerType("ping",{
+        category: "network-input",
+        color:"#fdf0c2",
+        defaults: {
+            protocol: {value:"Automatic"},
+            mode: {value:"timed"},
+            name: {value:""},
+            host: {value:"", validate: function(v) {
+                return hostParameterValidator(this,v);
             }
+            },
+            timer: {value:"20", validate: function(v) {
+                return timerParameterValidator(this,v);
+            }
+            },
+            inputs: {value:0}
+        },
+        inputs:0,
+        outputs:1,
+        icon: "alert.png",
+        paletteLabel: function() {
+            return this._("ping.ping");
+        },
+        label: function() {
+            let lbl = this.name||this.host||this._("ping.ping");
+            if (lbl.split(',').length > 1) {
+                lbl = this._("ping.ping");
+            }
+            return lbl;
+        },
+        labelStyle: function() {
+            return this.name?"node_label_italic":"";
+        },
+        oneditprepare: function () {
+            let node = this;
+            let $timer = $("#div-node-input-timer");
+            let $tip = $("#node-ping-tip");
+            $("#node-input-mode").val(node.mode);
+            let $mode = $( "#node-input-mode" );
+            function updateControlsVisibility() {
+                node.mode = $mode.val();
+                switch (node.mode) {
+                    case "triggered":
+                        node.inputs = 1;
+                        node._def.inputs = 1
+                        $timer.hide();
+                        $tip.show();
+                        break;
+                    default:
+                        node.inputs = 0;
+                        node._def.inputs = 0;
+                        $timer.show();
+                        $tip.hide();
+                        break;
+                }
+            }
+            $mode.change(updateControlsVisibility);
+            updateControlsVisibility();
         }
-        $mode.change(updateControlsVisibility);
-        updateControlsVisibility();
-    }
-});
+    });
+})();
 </script>
