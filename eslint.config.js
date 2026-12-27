@@ -208,5 +208,17 @@ module.exports.push({
             RED: "readonly"
         }
     },
-    rules: js.rules
+    rules: {
+        ...js.rules,
+        // Not in jshint: every node's editor script runs in the same page, so a top-level var or
+        // function is a page global that any other node can clash with. Wrap it in an IIFE.
+        "no-implicit-globals": "error"
+    }
+});
+module.exports.push({
+    // The sensehat simulator's own browser page, not editor code: its globals stay in that page
+    files: ["hardware/sensehatsim/public/index.html"],
+    rules: {
+        "no-implicit-globals": "off"
+    }
 });
