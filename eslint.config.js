@@ -1,5 +1,4 @@
 // ESLint flat config for node-red-nodes.
-// Ported from the old .jshintrc: each rule notes the jshint option or warning it replaces.
 const globals = require("globals");
 const stylistic = require("@stylistic/eslint-plugin");
 const html = require("eslint-plugin-html");
@@ -17,7 +16,7 @@ module.exports = [
             "@stylistic": stylistic
         },
         languageOptions: {
-            ecmaVersion: 2020,          // esversion: 11
+            ecmaVersion: 2022,          // esversion: 13
             sourceType: "commonjs",
             globals: {
                 ...globals.node         // node: true
@@ -27,7 +26,6 @@ module.exports = [
             reportUnusedDisableDirectives: "error"
         },
         rules: {
-            // Options set in .jshintrc
             "curly": ["error", "all"],                      // curly (W116)
             "no-extend-native": "error",                    // freeze (W121)
             "guard-for-in": "error",                        // forin (W089)
@@ -176,7 +174,7 @@ module.exports = [
         },
         rules: {
             "no-unused-expressions": "off",                 // expr: true
-            "no-restricted-properties": ["error",           // not in jshint: catch a forgotten .only
+            "no-restricted-properties": ["error",           // catch a forgotten .only
                 { object: "describe", property: "only", message: "Remove .only before committing, it skips every other test." },
                 { object: "context", property: "only", message: "Remove .only before committing, it skips every other test." },
                 { object: "it", property: "only", message: "Remove .only before committing, it skips every other test." },
@@ -198,7 +196,7 @@ module.exports.push({
         html
     },
     languageOptions: {
-        ecmaVersion: 2020,
+        ecmaVersion: 2022,
         sourceType: "script",
         globals: {
             ...globals.browser,
@@ -208,7 +206,7 @@ module.exports.push({
     },
     rules: {
         ...js.rules,
-        // Not in jshint: every node's editor script runs in the same page, so a top-level var or
+        // every node's editor script runs in the same page, so a top-level var or
         // function is a page global that any other node can clash with. Wrap it in an IIFE.
         "no-implicit-globals": "error"
     }
