@@ -297,8 +297,10 @@ module.exports = function(RED) {
     function PiKeyboardNode(n) {
         RED.nodes.createNode(this,n);
         var node = this;
+        var lastError = "";
 
         var doConnect = function() {
+            var errorOutput = "";
             node.child = spawn(gpioCommand, ["kbd","0"]);
             node.status({fill:"green",shape:"dot",text:"rpi-gpio.status.ok"});
 
@@ -307,19 +309,29 @@ module.exports = function(RED) {
                 for (var i = 0; i < d.length; i++) {
                     if (d[i] !== '') {
                         var b = d[i].trim().split(",");
+                        var code = Number(b[0]);
+                        // The reader emits 0,0 at EOF even when there was no key input.
+                        if (code > 0) {
+                            lastError = "";
+                        }
                         var act = "up";
                         if (b[1] === "1") { act = "down"; }
                         if (b[1] === "2") { act = "repeat"; }
-                        node.send({ topic:"pi/key", payload:Number(b[0]), action:act });
+                        node.send({ topic:"pi/key", payload:code, action:act });
                     }
                 }
             });
 
             node.child.stderr.on('data', function (data) {
-                if (RED.settings.verbose) { node.log("err: "+data+" :"); }
+                errorOutput += data.toString();
             });
 
             node.child.on('close', function (code) {
+                var error = errorOutput.trim();
+                if (error && error !== lastError) {
+                    node.error(error);
+                    lastError = error;
+                }
                 node.running = false;
                 node.child = null;
                 if (RED.settings.verbose) { node.log(RED._("rpi-gpio.status.closed")); }
