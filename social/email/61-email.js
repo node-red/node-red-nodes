@@ -21,6 +21,22 @@ module.exports = function (RED) {
     //var microMTA = require("micromta").microMTA;
     var fs = require('fs');
 
+    // imap 0.8.19 throws on a FETCH that arrives with no command pending
+    function guardImap(imap) {
+        const parser = imap._parser;
+        const [onBody] = parser.listeners('body');
+        const [onUntagged] = parser.listeners('untagged');
+        parser.removeAllListeners('body').removeAllListeners('untagged');
+        parser.on('body', (stream, info) => {
+            if (imap._curReq?.fetchCache) { onBody(stream, info); }
+            else { stream.resume(); }   // drain and discard
+        });
+        parser.on('untagged', info => {
+            if (info.type === 'fetch' && !imap._curReq) { imap.emit('update', info.num, info.text); }
+            else { onUntagged(info); }
+        });
+    }
+
     if (parseInt(process.version.split("v")[1].split(".")[0]) < 8) {
         throw "Error : Requires nodejs version >= 8.";
     }
@@ -672,6 +688,7 @@ module.exports = function (RED) {
             }
 
             imap.connect();
+            guardImap(imap);
         } // End of checkIMAP
 
 

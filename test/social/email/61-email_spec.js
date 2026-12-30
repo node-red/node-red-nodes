@@ -1,3 +1,4 @@
+var net = require("net");
 var should = require("should");
 var sinon = require("sinon");
 var helper = require("node-red-node-test-helper");
@@ -268,5 +269,53 @@ describe('email Node', function () {
                 //done();
             });
         });
+    });
+
+    describe('email in: IMAP FETCH with no command pending', function () {
+        let server, sockets;
+
+        // the outer hooks start and stop the Node-RED test server
+        afterEach(async function () {
+            await helper.unload();
+            sockets.forEach(s => s.destroy());
+            await new Promise(r => server.close(r));
+        });
+
+        function run(stray, done) {
+            sockets = [];
+            server = net.createServer(socket => {
+                sockets.push(socket);
+                socket.on('error', () => {});
+                socket.write('* OK ready\r\n');
+                socket.on('data', d => d.toString().split('\r\n').filter(Boolean).forEach(line => {
+                    const [tag, cmd, sub] = line.split(' ');
+                    let out = '';
+                    if (cmd === 'CAPABILITY') { out = '* CAPABILITY IMAP4rev1\r\n'; }
+                    if (cmd === 'LIST') { out = '* LIST () "/" INBOX\r\n'; }
+                    if (cmd === 'SELECT' || cmd === 'EXAMINE') { out = '* 1 EXISTS\r\n'; }
+                    const search = cmd === 'UID' && sub === 'SEARCH';
+                    if (search) { out = '* SEARCH\r\n'; }
+                    out += `${tag} OK done\r\n`;
+                    // same packet as the OK, so it is parsed after the command has finished
+                    if (search) {
+                        out += stray;
+                        setTimeout(done, 500); // an uncaught exception fails the test first
+                    }
+                    socket.write(out);
+                }));
+            });
+            server.listen(0, '127.0.0.1', () => {
+                const flow = [{ id: 'n1', type: 'e-mail in', protocol: 'IMAP', server: '127.0.0.1',
+                    port: server.address().port, useSSL: false, autotls: 'never', authtype: 'BASIC',
+                    box: 'INBOX', disposition: 'Read', criteria: 'UNSEEN', fetch: 'trigger',
+                    repeat: 0, inputs: 1, wires: [[]] }];
+                helper.load(emailNode, flow, { n1: { userid: 'a', password: 'b' } }, () => {
+                    helper.getNode('n1').receive({});
+                });
+            });
+        }
+
+        it('survives a message body', function (done) { run('* 1 FETCH (BODY[] {5}\r\nhello)\r\n', done); });
+        it('survives a flags only update', function (done) { run('* 1 FETCH (FLAGS (\\Seen))\r\n', done); });
     });
 });
